@@ -7,7 +7,9 @@ import {
   createServiceClient,
   DEFAULT_SERVICE_URL,
   describeServiceError,
+  reviewClassifications,
   serviceUrl,
+  verifyTask,
 } from '../../src/main/focusGardenService';
 
 describe('serviceUrl', () => {
@@ -74,5 +76,70 @@ describe('describeServiceError', () => {
 
   it('keeps other errors as they are', () => {
     expect(describeServiceError(new Error('ActivityWatch is not running'))).toBe('ActivityWatch is not running');
+  });
+});
+
+describe('verifyTask (Gemini, through the service)', () => {
+  const answer = (body: unknown, status = 200) => vi.fn(async () => Response.json(body, { status }));
+  const input = { task: 'Go for a run', category: 'Leisure' };
+
+  it('posts the task and category to the service', async () => {
+    const fetch = answer({ approved: true, reason: null });
+    await expect(verifyTask(input, { baseURL: 'https://w', fetch })).resolves.toEqual({ approved: true });
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://w/gemini/verify-task');
+    expect(JSON.parse(init.body as string)).toEqual(input);
+  });
+
+  it('passes on a refusal with its reason', async () => {
+    const fetch = answer({ approved: false, reason: ' Running is done away from a computer. ' });
+    await expect(verifyTask(input, { baseURL: 'https://w', fetch })).resolves.toEqual({
+      approved: false,
+      reason: 'Running is done away from a computer.',
+    });
+  });
+
+  it.each([
+    ['offline', vi.fn(async () => Promise.reject(new TypeError('fetch failed')))],
+    ['a service error', answer({}, 503)],
+    ['a refusal with no reason', answer({ approved: false, reason: '' })],
+    ['nonsense', answer({ hello: 1 })],
+  ])('approves when the check gives %s, so it never blocks a task', async (_label, fetch) => {
+    await expect(verifyTask(input, { baseURL: 'https://w', fetch })).resolves.toEqual({ approved: true });
+  });
+});
+
+describe('reviewClassifications (Gemini, through the service)', () => {
+  const classified = [
+    { id: 'app:Code', name: 'Code', source: 'app' as const, seconds: 600, status: 'on-task' as const },
+    { id: 'web:youtube.com', name: 'youtube.com', source: 'web' as const, seconds: 60, status: 'on-task' as const },
+  ];
+  const task = { name: 'Fix bug', categoryLabel: 'Programming' };
+  const answer = (body: unknown, status = 200) => vi.fn(async () => Response.json(body, { status }));
+
+  it("sends only the task's name and category with the labelled activities, and uses Gemini's labels", async () => {
+    const fetch = answer({ classifications: [{ id: 'app:Code', status: 'on-task' }, { id: 'web:youtube.com', status: 'off-task' }] });
+    const activeTask = { ...task, id: 'secret-id', animal: 'cow', startedAt: 1 };
+    const result = await reviewClassifications(activeTask, classified, { baseURL: 'https://w', fetch });
+    expect(result.map((a) => a.status)).toEqual(['on-task', 'off-task']);
+    expect(result[1]).toMatchObject({ name: 'youtube.com', seconds: 60 });
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://w/gemini/check-classification');
+    expect(JSON.parse(init.body as string)).toEqual({ task, activities: classified });
+  });
+
+  it.each([
+    ['offline', vi.fn(async () => Promise.reject(new TypeError('fetch failed')))],
+    ['a service error', answer({}, 502)],
+    ['a label missing', answer({ classifications: [{ id: 'app:Code', status: 'off-task' }] })],
+    ['an unknown label', answer({ classifications: [{ id: 'app:Code', status: 'x' }, { id: 'web:youtube.com', status: 'on-task' }] })],
+  ])("keeps Claude's labels when the review gives %s", async (_label, fetch) => {
+    await expect(reviewClassifications(task, classified, { baseURL: 'https://w', fetch })).resolves.toBe(classified);
+  });
+
+  it('skips the review when there is nothing to review', async () => {
+    const fetch = vi.fn();
+    await expect(reviewClassifications(task, [], { fetch })).resolves.toEqual([]);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

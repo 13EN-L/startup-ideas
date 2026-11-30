@@ -35,7 +35,8 @@ export async function removeUserDataDir(dir: string): Promise<void> {
 }
 
 export async function startTask(page: Page, name: string, category: string): Promise<void> {
-  await page.getByPlaceholder('enter task').fill(name);
+  // The task box is greyed out until a category is chosen.
   await page.getByRole('combobox', { name: 'category' }).selectOption({ label: category });
+  await page.getByRole('textbox', { name: 'Task name' }).fill(name);
   await page.getByRole('button', { name: 'start task' }).click();
 }

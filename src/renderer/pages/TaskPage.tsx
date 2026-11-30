@@ -2,6 +2,7 @@
 // animal pen (bottom 1/3) and the Home sign.
 import { useState } from 'react';
 import { canStartTask, type StartTaskInput } from '../../core/tasks';
+import type { TaskVerdict } from '../../shared/bridge';
 import type { ActiveTask, Category, CompletedTask } from '../../shared/types';
 import { AnimalPen } from '../components/AnimalPen';
 import { Clouds } from '../components/Clouds';
@@ -17,6 +18,8 @@ export interface TaskPageProps {
   /** Result popup to show on arrival (set when a Main page cloud was clicked). */
   initialResultTaskId?: string;
   onStartTask: (input: StartTaskInput) => void;
+  /** Gemini's check of a typed task before it starts. */
+  onVerifyTask?: (input: { task: string; category: string }) => Promise<TaskVerdict>;
   onStopTask: (taskId: string, endedAt: number) => void;
   onNavigateHome: () => void;
 }
@@ -28,6 +31,7 @@ export function TaskPage({
   now,
   initialResultTaskId,
   onStartTask,
+  onVerifyTask,
   onStopTask,
   onNavigateHome,
 }: TaskPageProps) {
@@ -39,7 +43,12 @@ export function TaskPage({
       <section className="sky sky--task">
         <Clouds tasks={recentTasks} onSelect={setResultTaskId} />
         <div className="window">
-          <TaskForm categories={categories} disabled={!canStartTask(activeTasks)} onStart={onStartTask} />
+          <TaskForm
+            categories={categories}
+            disabled={!canStartTask(activeTasks)}
+            onStart={onStartTask}
+            onVerify={onVerifyTask}
+          />
         </div>
         <HomeButton activeTasks={activeTasks} onClick={onNavigateHome} />
       </section>

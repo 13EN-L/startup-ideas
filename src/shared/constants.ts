@@ -41,6 +41,21 @@ export const DEFAULT_CATEGORIES = [
   { id: 'geography', label: 'Geography', plant: 'apple' },
 ] as const;
 
+/**
+ * Example tasks shown faintly in the empty task box once a default category
+ * is chosen (only while it keeps its default name).
+ */
+export const DEFAULT_CATEGORY_EXAMPLES: Record<(typeof DEFAULT_CATEGORIES)[number]['id'], string> = {
+  'creative-writing': 'Draft the opening scene of my short story',
+  'professional-writing': 'Write the weekly project status report',
+  leisure: 'Plan the itinerary for my weekend trip',
+  programming: 'Fix the login bug in my app',
+  'career-development': 'Update my résumé for job applications',
+  communication: "Reply to this week's emails",
+  media: 'Edit the intro video for my channel',
+  geography: 'Study the capitals of South America',
+};
+
 export const MIN_CATEGORIES = 1;
 export const MAX_CATEGORIES = 20;
 export const MAX_CATEGORY_LABEL_LENGTH = 20;

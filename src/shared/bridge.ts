@@ -6,6 +6,9 @@ import type { ActiveTask, AppState, CompletedTask, PlantId } from './types';
  */
 export type ClassifierStatus = 'ready' | 'not-configured' | 'unreachable';
 
+/** Gemini's view of a typed task; not approved means "ask the user to confirm". */
+export type TaskVerdict = { approved: true } | { approved: false; reason: string };
+
 export interface SetupStatus {
   activityWatchRunning: boolean;
   /** True when this build ships its own ActivityWatch and starts it automatically. */
@@ -36,6 +39,8 @@ export interface FocusGardenBridge {
   saveState(state: AppState): Promise<void>;
   /** Runs the ActivityWatch + Claude pipeline for a stopped task. */
   finishTask(task: ActiveTask, endedAt: number): Promise<CompletedTask>;
+  /** Asks the service whether a typed task can be done on a computer. Never rejects. */
+  verifyTask(input: { task: string; category: string }): Promise<TaskVerdict>;
   getSetupStatus(): Promise<SetupStatus>;
   openExternal(link: ExternalLink): Promise<void>;
   /** The plant's description from assets/plants/<plant>/about.txt, or null if there is none. */
@@ -48,6 +53,7 @@ export const IPC = {
   loadState: 'state:load',
   saveState: 'state:save',
   finishTask: 'task:finish',
+  verifyTask: 'task:verify',
   getSetupStatus: 'setup:status',
   openExternal: 'app:open-external',
   getPlantAbout: 'plants:about',

@@ -22,8 +22,14 @@ import {
   type LaunchOutcome,
 } from './activitywatch/launcher';
 import { createAnthropicClassifierModel } from './classifier/anthropicModel';
-import { fakeProcessCompletedTask } from './fakeServices';
-import { checkService, createServiceClient, describeServiceError } from './focusGardenService';
+import { fakeProcessCompletedTask, fakeVerifyTask } from './fakeServices';
+import {
+  checkService,
+  createServiceClient,
+  describeServiceError,
+  reviewClassifications,
+  verifyTask,
+} from './focusGardenService';
 import { processCompletedTask } from './pipeline';
 import { readPlantAbout } from './plantAbout';
 import { createSettingsStore } from './settings';
@@ -128,6 +134,11 @@ function registerIpc() {
     : path.join(__dirname, '../../dist/assets');
   ipcMain.handle(IPC.getPlantAbout, (_event, plant: string) => readPlantAbout(assetsRoot, String(plant)));
 
+  ipcMain.handle(IPC.verifyTask, async (_event, input: { task?: unknown; category?: unknown }) => {
+    const request = { task: String(input?.task ?? ''), category: String(input?.category ?? '') };
+    return useFakeServices ? fakeVerifyTask(request) : verifyTask(request);
+  });
+
   ipcMain.handle(IPC.finishTask, async (_event, task: ActiveTask, endedAt: number) => {
     if (useFakeServices) return fakeProcessCompletedTask(task, endedAt);
 
@@ -136,7 +147,12 @@ function registerIpc() {
     // Claude is reached through the FocusGarden service, which holds the API key.
     const classifier = createAnthropicClassifierModel(createServiceClient());
     try {
-      return await processCompletedTask({ activityWatch, classifier }, task, endedAt);
+      // Gemini then double-checks Claude's labels; its labels are final.
+      return await processCompletedTask(
+        { activityWatch, classifier, reviewer: (t, classified) => reviewClassifications(t, classified) },
+        task,
+        endedAt,
+      );
     } catch (error) {
       throw new Error(describeServiceError(error));
     }

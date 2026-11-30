@@ -100,9 +100,9 @@ The sky shows the **FocusGarden** window with a **Tasks** button. Clouds around 
 
 On the Task page:
 
-1. Type what you're working on in **enter task**.
-2. Pick one of the ten categories in the **category** dropdown.
-3. Click **start task**.
+1. Pick a category in the **category** dropdown. The task box stays greyed out until you do; then it shows a faint example task for that category.
+2. Type what you're working on.
+3. Click **start task**. FocusGarden briefly checks (with Gemini) that it's a real task you can do on a computer. If it doesn't look like one, it asks **Are you sure you want to complete this task?** with a one-line reason: click **Start task** to go ahead anyway, or **Cancel** to change it. If the check can't be made (for example you're offline), the task just starts.
 
 An animal (one of cow, horse, pig, sheep, dog, duck, chicken, donkey, goat or cat) appears in the pen with your task name on a nametag and wanders back and forth while you work.
 
@@ -209,6 +209,8 @@ Earlier versions asked for your own Anthropic API key and saved it in `settings.
 
 - ActivityWatch data stays on your computer. FocusGarden reads it only for the time between starting and stopping a task.
 - For each completed task, FocusGarden sends Claude the **task name, its category, and the list of app names, websites and searches** with time spent on each. This goes through the FocusGarden service (a Cloudflare Worker that holds the Claude API key and passes requests on), which doesn't store it. Web pages are sent as their domain and **page title** (for example `github.com — 13EN-L/startup-ideas`) when the browser extension is installed, or as the page title alone without it. Searches are sent with the **words you searched for** (for example `Google search: react hooks`).
+- Claude's labels are then double-checked by **Google's Gemini**, which gets the same task name, category and activity list together with Claude's labels; Gemini's labels are the ones kept. Gemini also gets the **task name and category you type** when you start a task, to check it's a task you can do on a computer.
+- FocusGarden uses Gemini's free tier, so **Google may use what is sent to Gemini to improve its products, and people at Google may read it**. Avoid putting anything private in task names.
 - It does **not** send full URLs, page contents, window titles of apps other than your browser, or idle time. Idle time is worked out on your computer.
 - The setup window checks that the FocusGarden service is reachable; that check sends nothing about you.
 

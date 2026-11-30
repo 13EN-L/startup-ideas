@@ -311,6 +311,21 @@ button.cloud__body:hover {
   color: var(--dark-grey);
 }
 
+/* Faint, like a search box's hint, so it reads as an example, not text. */
+.task-form__input:not(:disabled)::placeholder {
+  color: var(--light-grey);
+  font-style: italic;
+}
+
+/* Greyed out until a category is chosen. */
+.task-form__input:disabled,
+.task-form__select:disabled {
+  border-color: var(--light-grey);
+  background: #e6e6e6;
+  color: var(--dark-grey);
+  cursor: not-allowed;
+}
+
 .task-form .btn {
   align-self: center;
   padding: 12px 36px;
@@ -522,6 +537,21 @@ button.cloud__body:hover {
 .popup--stop {
   width: min(320px, 90vw);
   text-align: center;
+}
+
+/* "Are you sure you want to complete this task?" after Gemini's check. */
+.popup--confirm-task {
+  width: min(420px, 90vw);
+  text-align: center;
+}
+
+.popup--confirm-task .popup__title {
+  font-size: 21px;
+}
+
+.popup__reason {
+  margin: 0;
+  line-height: 1.45;
 }
 
 .popup__elapsed {

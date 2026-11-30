@@ -1,6 +1,14 @@
-// Deterministic stand-in for ActivityWatch + Claude, used by the e2e suite
-// (FOCUSGARDEN_FAKE_SERVICES=1) so it runs without either service.
+// Deterministic stand-in for ActivityWatch, Claude and Gemini, used by the e2e
+// suite (FOCUSGARDEN_FAKE_SERVICES=1) so it runs without any of them.
+import type { TaskVerdict } from '../shared/bridge';
 import type { ActiveTask, CompletedTask } from '../shared/types';
+
+/** Flags task names containing "(offline)", so tests can reach the confirmation. */
+export function fakeVerifyTask({ task }: { task: string; category: string }): TaskVerdict {
+  return task.toLowerCase().includes('(offline)')
+    ? { approved: false, reason: "This sounds like something you'd do away from your computer." }
+    : { approved: true };
+}
 
 export function fakeProcessCompletedTask(task: ActiveTask, endedAt: number): CompletedTask {
   const total = Math.max(0, Math.round((endedAt - task.startedAt) / 1000));

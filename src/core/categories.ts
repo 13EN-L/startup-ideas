@@ -3,6 +3,7 @@
 // a category may grow none. Mappings only affect tasks completed afterwards.
 import {
   DEFAULT_CATEGORIES,
+  DEFAULT_CATEGORY_EXAMPLES,
   MAX_CATEGORIES,
   MAX_CATEGORY_LABEL_LENGTH,
   MIN_CATEGORIES,
@@ -112,6 +113,18 @@ export function removeCategory(categories: Category[], id: CategoryId): Category
     throw new CategoryError('too-few', `You need at least ${MIN_CATEGORIES} category.`);
   }
   return categories.filter((c) => c.id !== id);
+}
+
+/**
+ * The faint example in the empty task box: a sample task for a default
+ * category that still has its default name, otherwise a question naming it.
+ */
+export function exampleTask(category: Category): string {
+  const original = DEFAULT_CATEGORIES.find((c) => c.id === category.id);
+  if (original && original.label.toLowerCase() === category.label.toLowerCase()) {
+    return `e.g. ${DEFAULT_CATEGORY_EXAMPLES[original.id]}`;
+  }
+  return `What will you work on for ${category.label}?`;
 }
 
 /** The categories that currently grow `plant`, in list order. */

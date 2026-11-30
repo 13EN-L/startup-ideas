@@ -7,6 +7,7 @@ import {
   categoriesForPlant,
   categoryLabelError,
   defaultCategories,
+  exampleTask,
   firstUnusedPlant,
   normalizeCategoryLabel,
   removeCategory,
@@ -163,5 +164,18 @@ describe('sanitizeCategories', () => {
   it('falls back to the defaults for nothing usable', () => {
     expect(sanitizeCategories(undefined)).toEqual(defaultCategories());
     expect(sanitizeCategories([{ id: 1, label: 'x' }])).toEqual(defaultCategories());
+  });
+});
+
+describe('exampleTask', () => {
+  it('gives each default category a sample task', () => {
+    for (const category of defaultCategories()) expect(exampleTask(category)).toMatch(/^e\.g\. \S/);
+    expect(exampleTask(defaultCategories()[3])).toBe('e.g. Fix the login bug in my app');
+  });
+
+  it("asks a question naming the user's own categories, and renamed defaults", () => {
+    expect(exampleTask({ id: 'x', label: 'Gardening', plant: null })).toBe('What will you work on for Gardening?');
+    expect(exampleTask({ id: 'programming', label: 'Coding', plant: 'pine' })).toBe('What will you work on for Coding?');
+    expect(exampleTask({ id: 'programming', label: 'PROGRAMMING', plant: 'pine' })).toMatch(/^e\.g\./);
   });
 });

@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ActivityWatchClient, ActivityWatchError } from '../../src/main/activitywatch/client';
 import type { ClassifierModel } from '../../src/main/classifier/classify';
+import type { ClassifiedActivity } from '../../src/shared/types';
 import { processCompletedTask } from '../../src/main/pipeline';
 import { inCategory, makeActiveTask, MINUTE, T0 } from '../fixtures';
 import { fakeActivityWatchFetch, unreachableFetch } from './fakeActivityWatch';
@@ -79,5 +80,38 @@ describe('#17 processCompletedTask', () => {
       ActivityWatchError,
     );
     expect(classifier.complete).not.toHaveBeenCalled();
+  });
+});
+
+describe('Gemini reviews Claude labels before metrics are computed', () => {
+  const statuses = {
+    'app:Code': 'on-task',
+    'web:github.com — Login fails on Safari · Issue #1 · org/repo': 'on-task',
+    'web:Pull request #2 · org/repo': 'on-task',
+    'search:Google search: fix login bug': 'on-task',
+    'app:Slack': 'off-task',
+    'web:youtube.com — Lofi beats to study to - YouTube': 'off-task',
+    'search:Google search: cats': 'off-task',
+  } as const;
+
+  it("uses the reviewer's labels for the activities and the on/off-task time", async () => {
+    const activityWatch = new ActivityWatchClient({ fetch: fakeActivityWatchFetch() });
+    // The reviewer flips Slack (180 s) to on-task.
+    const reviewer = vi.fn(async (_task, classified: ClassifiedActivity[]) =>
+      classified.map((a) => (a.id === 'app:Slack' ? { ...a, status: 'on-task' as const } : a)),
+    );
+    const done = await processCompletedTask({ activityWatch, classifier: classifierFrom(statuses), reviewer }, task, endedAt);
+
+    expect(reviewer).toHaveBeenCalledWith(task, expect.arrayContaining([expect.objectContaining({ id: 'app:Slack', status: 'off-task' })]));
+    expect(done.activities.find((a) => a.id === 'app:Slack')?.status).toBe('on-task');
+    expect(done.metrics).toEqual({ productiveSeconds: 1200 + 180, unproductiveSeconds: 360 - 180, idleSeconds: 240 });
+  });
+
+  it('keeps the same result shape as without a reviewer when it agrees', async () => {
+    const activityWatch = new ActivityWatchClient({ fetch: fakeActivityWatchFetch() });
+    const agree = vi.fn(async (_task, classified: ClassifiedActivity[]) => classified);
+    const reviewed = await processCompletedTask({ activityWatch, classifier: classifierFrom(statuses), reviewer: agree }, task, endedAt);
+    const plain = await processCompletedTask({ activityWatch, classifier: classifierFrom(statuses) }, task, endedAt);
+    expect(reviewed).toEqual(plain);
   });
 });

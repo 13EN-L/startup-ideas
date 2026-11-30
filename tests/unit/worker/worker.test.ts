@@ -192,7 +192,7 @@ describe('rate limiting', () => {
   it('limits each caller address and refuses once over the limit', async () => {
     const limit = vi.fn(async () => ({ success: false }));
     const response = await post(validBody(), env({ RATE_LIMITER: { limit } }), { 'cf-connecting-ip': '203.0.113.7' });
-    expect(limit).toHaveBeenCalledWith({ key: '203.0.113.7' });
+    expect(limit).toHaveBeenCalledWith({ key: 'claude:203.0.113.7' });
     expect(response.status).toBe(429);
     expect(response.headers.get('retry-after')).toBe('60');
     expect(upstream).not.toHaveBeenCalled();

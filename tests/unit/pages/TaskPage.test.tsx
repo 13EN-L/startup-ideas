@@ -30,7 +30,7 @@ const three = [
 describe('#19 TaskPage', () => {
   it('shows the task form, the pen and the Home sign', () => {
     setup();
-    expect(screen.getByPlaceholderText('enter task')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Task name' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Animal pen' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Home' })).toBeEnabled();
   });
@@ -38,8 +38,8 @@ describe('#19 TaskPage', () => {
   it('passes new tasks up to the app', async () => {
     const user = userEvent.setup();
     const props = setup();
-    await user.type(screen.getByPlaceholderText('enter task'), 'Budget');
     await user.selectOptions(screen.getByRole('combobox', { name: 'category' }), 'Professional writing');
+    await user.type(screen.getByRole('textbox', { name: 'Task name' }), 'Budget');
     await user.click(screen.getByRole('button', { name: 'start task' }));
     expect(props.onStartTask).toHaveBeenCalledWith({ name: 'Budget', category: 'professional-writing' });
   });

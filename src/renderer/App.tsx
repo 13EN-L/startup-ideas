@@ -196,6 +196,7 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
           now={now}
           initialResultTaskId={resultTaskId}
           onStartTask={handleStart}
+          onVerifyTask={bridge.verifyTask}
           onStopTask={handleStop}
           onNavigateHome={() => navigate('main')}
         />

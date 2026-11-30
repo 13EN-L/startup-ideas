@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/renderer/App';
-import type { FocusGardenBridge, SetupStatus } from '../../src/shared/bridge';
+import type { FocusGardenBridge, SetupStatus, TaskVerdict } from '../../src/shared/bridge';
 import type { AppState, CompletedTask } from '../../src/shared/types';
 import { defaultCategories } from '../../src/core/categories';
 import { inCategory, makeActiveTask, makeCompletedTask, makeState, T0 } from '../fixtures';
@@ -16,6 +16,7 @@ function fakeBridge(initial: AppState, finished?: CompletedTask, setup: SetupSta
     loadState: vi.fn(async () => initial),
     saveState: vi.fn(async (_state: AppState) => {}),
     finishTask: vi.fn(async () => finished ?? makeCompletedTask()),
+    verifyTask: vi.fn(async (_input: { task: string; category: string }): Promise<TaskVerdict> => ({ approved: true })),
     getSetupStatus: vi.fn(async (): Promise<SetupStatus> => setup),
     openExternal: vi.fn(async () => {}),
     getPlantAbout: vi.fn(async (): Promise<string | null> => 'Pines are evergreen conifers.'),
@@ -172,8 +173,8 @@ describe('#20 saving state', () => {
     const bridge = fakeBridge(makeState({ route: 'task' }));
     renderApp(bridge);
 
-    await user.type(await screen.findByPlaceholderText('enter task'), 'Read chapter 4');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'category' }), 'Media');
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'category' }), 'Media');
+    await user.type(screen.getByRole('textbox', { name: 'Task name' }), 'Read chapter 4');
     await user.click(screen.getByRole('button', { name: 'start task' }));
 
     expect(await screen.findByRole('button', { name: 'Read chapter 4 (sheep)' })).toBeInTheDocument();
@@ -199,7 +200,7 @@ describe('#20 Main page cloud -> Task page result popup', () => {
     const completed = makeCompletedTask({ id: 'c1', name: 'Gym session', ...inCategory('geography') });
     renderApp(fakeBridge(makeState({ completedTasks: [completed] })));
     await userEvent.click(await screen.findByRole('button', { name: 'Gym session' }));
-    expect(screen.getByPlaceholderText('enter task')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Task name' })).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Gym session' })).toBeInTheDocument();
   });
 });
@@ -341,5 +342,39 @@ describe('categories and plant mappings', () => {
       expect(saved?.plants.tomato).toEqual({ plant: 'tomato', totalMinutes: 30 });
       expect(saved?.completedTasks[0].plant).toBe('carrot');
     });
+  });
+});
+
+describe('Gemini checks a task before it starts', () => {
+  async function typeTask(user: ReturnType<typeof userEvent.setup>, name: string) {
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'category' }), 'Leisure');
+    await user.type(screen.getByRole('textbox', { name: 'Task name' }), name);
+    await user.click(screen.getByRole('button', { name: 'start task' }));
+  }
+
+  it('starts an approved task straight away', async () => {
+    const user = userEvent.setup();
+    const bridge = fakeBridge(makeState({ route: 'task' }));
+    renderApp(bridge);
+    await typeTask(user, 'Plan my trip');
+    expect(await screen.findByRole('button', { name: 'Plan my trip (sheep)' })).toBeInTheDocument();
+    expect(bridge.verifyTask).toHaveBeenCalledWith({ task: 'Plan my trip', category: 'Leisure' });
+  });
+
+  it('asks first when the task is flagged, and starts it only if confirmed', async () => {
+    const user = userEvent.setup();
+    const bridge = fakeBridge(makeState({ route: 'task' }));
+    bridge.verifyTask.mockResolvedValue({ approved: false, reason: 'Running happens away from your computer.' });
+    renderApp(bridge);
+
+    await typeTask(user, 'Go for a run');
+    expect(await screen.findByText('Running happens away from your computer.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('button', { name: /Go for a run \(/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'start task' }));
+    await user.click(await screen.findByRole('button', { name: 'Start task' }));
+    expect(await screen.findByRole('button', { name: 'Go for a run (sheep)' })).toBeInTheDocument();
+    await waitFor(() => expect(lastSaved(bridge)?.activeTasks.map((t) => t.name)).toEqual(['Go for a run']));
   });
 });

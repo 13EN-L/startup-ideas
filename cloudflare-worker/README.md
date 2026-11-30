@@ -13,7 +13,12 @@ FocusGarden app ──(no key)──► this Worker ──(secret key)──► 
 | `GET /health` | `{"ok":true,"claude":true,"gemini":true}`: which keys are stored (never the keys themselves). |
 | `POST /v1/messages` | Relays a Claude request, **only** if it is FocusGarden's activity classification: the classifier model, its exact system prompt and output format, up to 4096 output tokens, up to 5 plain-text turns starting with a task, under 256 KB ([src/claudeRequest.ts](src/claudeRequest.ts)). Everything else gets `403`. |
 
-Anyone can find the Worker's address in an installed app, so these checks, plus a limit of 20 requests a minute per caller address, stop it from being used as free Claude access. Also set a **monthly spend limit** on the Anthropic key in the Claude Console as a final safety net.
+| `POST /gemini/verify-task` | `{task, category}` → `{approved, reason}`: Gemini 3.5 Flash-Lite judges whether a typed task is a real task that can be done on a computer; `reason` is one short sentence when it isn't. |
+| `POST /gemini/check-classification` | `{task: {name, categoryLabel}, activities}` (with Claude's labels) → `{classifications}`: Gemini's final label for every activity, or an error if its answer doesn't cover every activity exactly once. |
+
+The Gemini prompts are written here ([src/gemini.ts](src/gemini.ts)), not sent by the app, so the Gemini key can't be used for anything else; editing them only needs `npm run deploy`, no app update. The app treats any Gemini failure as "no objection": the task starts, or Claude's labels stand.
+
+Anyone can find the Worker's address in an installed app, so these checks, plus a limit of 20 requests a minute per caller address for Claude and another 20 for Gemini, stop it from being used as free AI access. Also set a **monthly spend limit** on the Anthropic key in the Claude Console as a final safety net.
 
 Request bodies (users' app names, page titles and searches) are relayed, never stored. Logs record only request metadata and errors.
 

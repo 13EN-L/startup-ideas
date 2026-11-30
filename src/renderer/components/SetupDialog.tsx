@@ -167,8 +167,10 @@ export function SetupDialog({
               )}
               <p className="setup-step__note">
                 When a task stops, the names of the apps, websites and searches you used during it are sent through the
-                FocusGarden service to Claude, which labels each one on- or off-task. Time away from the computer is never
-                sent, and nothing is stored on the way.
+                FocusGarden service to Claude, which labels each one on- or off-task, and then to Google's Gemini, which
+                double-checks those labels. Gemini also checks each task name you type before the task starts. Google may
+                use what is sent to Gemini to improve its products, and people at Google may read it. Time away from the
+                computer is never sent, and the FocusGarden service stores nothing.
               </p>
             </section>
 

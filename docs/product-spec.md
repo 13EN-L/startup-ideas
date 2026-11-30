@@ -8,6 +8,7 @@
 - **Websites & Searches**: Browser time is split into websites and searches and the browser itself is not listed (no double counting). Sources, in order of preference: the `aw-watcher-web` browser extension (one entry per page as `"hostname — page title"`, e.g. `github.com — 13EN-L/startup-ideas`; searches with their query, e.g. `Google search: react hooks`), otherwise the browser window's page title (Google/DuckDuckGo/Brave results titles become searches). Settings shows whether the extension is connected and links to it; it is optional.
 - **AI Classification**: Upon task completion, the remaining apps, websites and searches are bundled into a prompt sent to the **Claude API** to classify each item as *on-task* or *off-task*. Claude is used only for this on/off-task decision.
 - **FocusGarden Service (no user API keys)**: Users never enter an API key. The app sends its Claude requests to the FocusGarden service, a Cloudflare Worker (`cloudflare-worker/`, `https://focusgarden-api.focusgardenserver.workers.dev`) that holds the Claude and Gemini API keys as Worker secrets, so no key is in the repo or in an installation. The Worker relays only FocusGarden's classification request (classifier model, exact system prompt and output format, capped size and length; anything else gets 403) and limits each caller address to 20 requests a minute. Setup shows "Task analysis" as connected, offline or not set up (from the Worker's `/health`); being offline doesn't open setup at launch, since the service is only needed when a task stops. Keys saved by older versions are deleted from `settings.json` on startup.
+- **Gemini (3.5 Flash-Lite, free tier)**: The Worker writes both Gemini prompts itself, so the Gemini key can only be used for (1) `POST /gemini/verify-task` (the task check above) and (2) `POST /gemini/check-classification`: right after Claude labels a task's activities, Gemini reviews every label with the same rules and its labels are final; metrics are computed from them, so results look exactly as before. If the review fails or doesn't cover every activity exactly once, Claude's labels stand. The free tier lets Google use the data to improve its products and lets people at Google read it; Settings and the README say so.
 - **Metrics Calculation**: The app computes total productive time, unproductive time, and idle time; together they add up to the session length.
 
 ---
@@ -24,9 +25,9 @@
 ### B. Task Page
 - **Layout & State**:
   - Top 2/3rds: Blue sky. Central rectangular window containing:
-    1. Text box: `"enter task"`
-    2. Dropdown: `"category"` (Lists the user's categories; 8 by default). Once one is picked, a hint below says which plant it grows (`"Grows your Pine"`) or `"This category doesn't grow a plant"`.
-    3. Button: `"start task"` (Spawns an animal in the pen).
+    1. Dropdown: `"category"` (Lists the user's categories; 8 by default). Once one is picked, a hint below says which plant it grows (`"Grows your Pine"`) or `"This category doesn't grow a plant"`.
+    2. Text box ("Task name"): greyed out with `"choose a category first"` until a category is chosen; then it shows a faint example for that category (e.g. `"e.g. Fix the login bug in my app"` for Programming; categories the user made or renamed get `"What will you work on for <Category>?"`).
+    3. Button: `"start task"` (Spawns an animal in the pen). First it shows `"Checking…"` while Gemini (through the FocusGarden service) checks that the text is a real task that can be done on a computer. Approved tasks start at once. Otherwise a dialog asks `"Are you sure you want to complete this task?"` with a one-sentence reason and `"Cancel"` (focused; returns to the text) / `"Start task"`. If the check fails (offline, Gemini quota, odd answer) the task starts as if approved.
   - Outside the window: 5 clouds showing recent completed tasks. Clicking a cloud opens a vertical rectangular popup containing:
     - Task Title at top.
     - Horizontal breakdown bar (% split between on-task, off-task, idle).
