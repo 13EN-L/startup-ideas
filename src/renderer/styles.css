@@ -928,6 +928,13 @@ button.cloud__body:hover {
 .setup-step__mark--todo { background: var(--dark-brown); color: var(--beige); }
 .setup-step__mark--optional { border: 2px solid var(--dark-brown); color: var(--dark-brown); }
 
+/* What a step sends where, in smaller print. */
+.setup-step p.setup-step__note {
+  color: var(--dark-grey);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .setup-step__recheck {
   align-self: center;
 }

@@ -1,17 +1,13 @@
-// In-app setup: ActivityWatch check and API key entry
-import { render, screen, waitFor } from '@testing-library/react';
+// In-app setup: ActivityWatch check and the FocusGarden service status
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { SetupDialog, type SetupDialogProps } from '../../../src/renderer/components/SetupDialog';
-
-const KEY = 'sk-ant-api03-abcdefghijklmnopqrstuvwxyz';
+import { isSetupComplete, SetupDialog, type SetupDialogProps } from '../../../src/renderer/components/SetupDialog';
 
 function setup(overrides: Partial<SetupDialogProps> = {}) {
   const props: SetupDialogProps = {
-    status: { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'missing', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const },
+    status: { activityWatchRunning: true, activityWatchBundled: false, classifier: 'ready' as const, websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const },
     onRecheck: vi.fn(async () => {}),
-    onSaveApiKey: vi.fn(async () => ({ ok: true as const })),
-    onClearApiKey: vi.fn(async () => {}),
     onOpenLink: vi.fn(),
     onClose: vi.fn(),
     ...overrides,
@@ -22,13 +18,13 @@ function setup(overrides: Partial<SetupDialogProps> = {}) {
 
 describe('SetupDialog: ActivityWatch', () => {
   it('confirms when ActivityWatch is running', () => {
-    setup({ status: { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'saved', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
+    setup({ status: { activityWatchRunning: true, activityWatchBundled: false, classifier: 'ready', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
     expect(screen.getByText(/ActivityWatch is running/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Download ActivityWatch' })).not.toBeInTheDocument();
   });
 
   it('offers a download link and a re-check when it is not running', async () => {
-    const props = setup({ status: { activityWatchRunning: false, activityWatchBundled: false, apiKey: 'saved', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
+    const props = setup({ status: { activityWatchRunning: false, activityWatchBundled: false, classifier: 'ready', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
     expect(screen.getByText(/ActivityWatch isn't running/i)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Download ActivityWatch' }));
     expect(props.onOpenLink).toHaveBeenCalledWith('activityWatchDownload');
@@ -39,7 +35,7 @@ describe('SetupDialog: ActivityWatch', () => {
 
 describe('SetupDialog: bundled ActivityWatch', () => {
   it('offers to start it again instead of a download when it ships with FocusGarden', async () => {
-    const props = setup({ status: { activityWatchRunning: false, activityWatchBundled: true, apiKey: 'saved', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
+    const props = setup({ status: { activityWatchRunning: false, activityWatchBundled: true, classifier: 'ready', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
     expect(screen.getByText(/comes with FocusGarden but couldn't be started/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Download ActivityWatch' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -47,66 +43,55 @@ describe('SetupDialog: bundled ActivityWatch', () => {
   });
 });
 
-describe('SetupDialog: API key', () => {
-  it('saves a pasted key', async () => {
-    const user = userEvent.setup();
-    const props = setup();
-    await user.type(screen.getByLabelText('Anthropic API key'), KEY);
-    await user.click(screen.getByRole('button', { name: 'Save key' }));
-    expect(props.onSaveApiKey).toHaveBeenCalledWith(KEY);
+describe('SetupDialog: task analysis (the FocusGarden service)', () => {
+  const status = (classifier: 'ready' | 'not-configured' | 'unreachable') => ({
+    activityWatchRunning: true,
+    activityWatchBundled: true,
+    classifier,
+    websiteTracking: 'page-titles' as const,
+    activityWatchAutostart: 'unavailable' as const,
   });
 
-  it('hides the key while typing', () => {
-    setup();
-    expect(screen.getByLabelText('Anthropic API key')).toHaveAttribute('type', 'password');
+  it('asks for no API key', () => {
+    setup({ status: status('ready') });
+    expect(screen.getByText(/Connected to the FocusGarden service/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(document.querySelector('input[type="password"]')).toBeNull();
   });
 
-  it('shows why a key was rejected', async () => {
-    const user = userEvent.setup();
-    setup({ onSaveApiKey: vi.fn(async () => ({ ok: false as const, error: 'Anthropic rejected this key.' })) });
-    await user.type(screen.getByLabelText('Anthropic API key'), KEY);
-    await user.click(screen.getByRole('button', { name: 'Save key' }));
-    expect(await screen.findByText('Anthropic rejected this key.')).toBeInTheDocument();
+  it('says what is sent to Claude, and through what', () => {
+    setup({ status: status('ready') });
+    expect(screen.getByText(/names of the apps, websites and searches.*sent through the\s+FocusGarden service to Claude/)).toBeInTheDocument();
   });
 
-  it('shows a warning when the key was saved but not checked', async () => {
-    const user = userEvent.setup();
-    setup({ onSaveApiKey: vi.fn(async () => ({ ok: true as const, warning: 'Saved, but could not check.' })) });
-    await user.type(screen.getByLabelText('Anthropic API key'), KEY);
-    await user.click(screen.getByRole('button', { name: 'Save key' }));
-    expect(await screen.findByText('Saved, but could not check.')).toBeInTheDocument();
+  it('explains being offline and can check again', async () => {
+    const props = setup({ status: status('unreachable') });
+    expect(screen.getByText(/Can't reach the FocusGarden service/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(props.onRecheck).toHaveBeenCalled();
   });
 
-  it('links to the page where keys are created', async () => {
-    const props = setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Get an API key' }));
-    expect(props.onOpenLink).toHaveBeenCalledWith('anthropicApiKeys');
+  it('explains a service without its key', () => {
+    setup({ status: status('not-configured') });
+    expect(screen.getByText(/isn't set up yet/)).toBeInTheDocument();
   });
 
-  it('can remove a saved key', async () => {
-    const props = setup({ status: { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'saved', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
-    expect(screen.getByText(/API key saved/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Anthropic API key')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Remove saved key' }));
-    await waitFor(() => expect(props.onClearApiKey).toHaveBeenCalled());
-  });
-
-  it('explains when the key comes from the environment, and still allows saving one', () => {
-    setup({ status: { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'environment', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
-    expect(screen.getByText(/ANTHROPIC_API_KEY/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Anthropic API key')).toBeInTheDocument();
+  it("doesn't hold up setup: only ActivityWatch is required", () => {
+    expect(isSetupComplete(status('unreachable'))).toBe(true);
+    expect(isSetupComplete({ ...status('ready'), activityWatchRunning: false })).toBe(false);
+    expect(isSetupComplete(null)).toBe(false);
   });
 });
 
 describe('SetupDialog: website tracking', () => {
   it('says so when the browser extension is connected', () => {
-    setup({ status: { activityWatchRunning: true, activityWatchBundled: true, apiKey: 'saved', websiteTracking: 'extension', activityWatchAutostart: 'unavailable' } });
+    setup({ status: { activityWatchRunning: true, activityWatchBundled: true, classifier: 'ready', websiteTracking: 'extension', activityWatchAutostart: 'unavailable' } });
     expect(screen.getByText(/browser extension is connected/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Chrome / Edge extension' })).not.toBeInTheDocument();
   });
 
   it('explains the page-title fallback and links to the extension otherwise', async () => {
-    const props = setup({ status: { activityWatchRunning: true, activityWatchBundled: true, apiKey: 'saved', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' } });
+    const props = setup({ status: { activityWatchRunning: true, activityWatchBundled: true, classifier: 'ready', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' } });
     expect(screen.getByText(/reads page titles from your browser/i)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Chrome / Edge extension' }));
     expect(props.onOpenLink).toHaveBeenCalledWith('webWatcherChrome');
@@ -117,13 +102,13 @@ describe('SetupDialog: website tracking', () => {
   });
 
   it('is optional: setup is complete without the extension', async () => {
-    setup({ status: { activityWatchRunning: true, activityWatchBundled: true, apiKey: 'saved', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' } });
+    setup({ status: { activityWatchRunning: true, activityWatchBundled: true, classifier: 'ready', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' } });
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 });
 
 describe('SetupDialog: categories and plant mappings', () => {
-  const READY = { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'saved' as const, websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const };
+  const READY = { activityWatchRunning: true, activityWatchBundled: false, classifier: 'ready' as const, websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const };
 
   it('is hidden unless a handler is given', () => {
     setup({ status: READY });
@@ -139,7 +124,7 @@ describe('SetupDialog: categories and plant mappings', () => {
 });
 
 describe('SetupDialog: reset data', () => {
-  const READY = { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'saved' as const, websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const };
+  const READY = { activityWatchRunning: true, activityWatchBundled: false, classifier: 'ready' as const, websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const };
   const ONLY_PROGRESS = 'Reset only tasks and plants';
   const EVERYTHING = 'Reset categories, tasks, and plants';
 
@@ -189,13 +174,13 @@ describe('SetupDialog: reset data', () => {
 
 describe('SetupDialog: closing', () => {
   it('says "Close" when everything is ready', async () => {
-    const props = setup({ status: { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'saved', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
+    const props = setup({ status: { activityWatchRunning: true, activityWatchBundled: false, classifier: 'ready', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(props.onClose).toHaveBeenCalled();
   });
 
   it('says "Skip for now" while something is missing', async () => {
-    const props = setup({ status: { activityWatchRunning: false, activityWatchBundled: false, apiKey: 'missing', websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
+    const props = setup({ status: { activityWatchRunning: false, activityWatchBundled: false, classifier: 'ready' as const, websiteTracking: 'page-titles' as const, activityWatchAutostart: 'unavailable' as const } });
     await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
     expect(props.onClose).toHaveBeenCalled();
   });
@@ -210,7 +195,7 @@ describe('SetupDialog: start ActivityWatch at sign-in', () => {
   const status = (activityWatchAutostart: 'on' | 'off' | 'unavailable') => ({
     activityWatchRunning: true,
     activityWatchBundled: true,
-    apiKey: 'saved' as const,
+    classifier: 'ready' as const,
     websiteTracking: 'page-titles' as const,
     activityWatchAutostart,
   });

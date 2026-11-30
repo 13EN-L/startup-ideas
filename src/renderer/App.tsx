@@ -229,15 +229,6 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
           onRecheck={async () => {
             await refreshSetup();
           }}
-          onSaveApiKey={async (key) => {
-            const result = await bridge.saveApiKey(key);
-            if (result.ok) await refreshSetup();
-            return result;
-          }}
-          onClearApiKey={async () => {
-            await bridge.clearApiKey();
-            await refreshSetup();
-          }}
           onOpenLink={(link) => void bridge.openExternal(link)}
           onSetActivityWatchAutostart={async (enabled) => {
             await bridge.setActivityWatchAutostart(enabled);

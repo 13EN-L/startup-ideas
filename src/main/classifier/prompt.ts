@@ -13,8 +13,9 @@ export interface ClassificationPrompt {
   user: string;
 }
 
-// Kept identical for every request so it can serve as a cached prefix.
-const SYSTEM_PROMPT = `You review how someone spent a focus session on their computer.
+// Kept identical for every request so it can serve as a cached prefix. The
+// Cloudflare Worker (cloudflare-worker/) only relays requests with exactly this text.
+export const SYSTEM_PROMPT = `You review how someone spent a focus session on their computer.
 
 You get the task they set out to do and the apps, websites and searches they used while it was running. Time they were away from the computer has already been removed. Label each activity:
 - "on-task": it plausibly helped with the stated task, including reference material, tools and communication about the task.

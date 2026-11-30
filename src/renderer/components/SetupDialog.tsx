@@ -1,22 +1,21 @@
 // First-run setup (also reachable from Settings): checks ActivityWatch and
-// takes the Anthropic API key, so nobody has to edit environment variables.
-import { useId, useState, type FormEvent } from 'react';
-import type { ExternalLink, SaveApiKeyResult, SetupStatus } from '../../shared/bridge';
+// the FocusGarden service that analyzes tasks. Users need no API key: the
+// service holds it.
+import { useId, useState } from 'react';
+import type { ExternalLink, SetupStatus } from '../../shared/bridge';
 import { useEscape } from './useEscape';
 
 export interface SetupDialogProps {
   /** null while the first check is still running. */
   status: SetupStatus | null;
   onRecheck: () => Promise<void>;
-  onSaveApiKey: (key: string) => Promise<SaveApiKeyResult>;
-  onClearApiKey: () => Promise<void>;
   onOpenLink: (link: ExternalLink) => void;
   /** Turns starting ActivityWatch at sign-in on or off. Omit to hide the option. */
   onSetActivityWatchAutostart?: (enabled: boolean) => Promise<void>;
   /** Opens the page for editing categories and their plants. Omit to hide the option. */
   onOpenCategories?: () => void;
   /**
-   * Erases tasks and the garden (never the API key); 'everything' also resets
+   * Erases tasks and the garden; 'everything' also resets
    * categories and plant mappings to the defaults. Omit to hide the option.
    */
   onResetData?: (scope: ResetScope) => Promise<void>;
@@ -26,15 +25,17 @@ export interface SetupDialogProps {
 /** 'progress': tasks and plants only. 'everything': categories as well. */
 export type ResetScope = 'progress' | 'everything';
 
+/**
+ * Only ActivityWatch is required. The service is needed just when a task
+ * stops, and being offline at launch is no reason to open setup.
+ */
 export function isSetupComplete(status: SetupStatus | null): boolean {
-  return !!status && status.activityWatchRunning && status.apiKey !== 'missing';
+  return !!status && status.activityWatchRunning;
 }
 
 export function SetupDialog({
   status,
   onRecheck,
-  onSaveApiKey,
-  onClearApiKey,
   onOpenLink,
   onSetActivityWatchAutostart,
   onOpenCategories,
@@ -42,29 +43,9 @@ export function SetupDialog({
   onClose,
 }: SetupDialogProps) {
   const titleId = useId();
-  const keyInputId = useId();
-  const [key, setKey] = useState('');
-  const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
   useEscape(onClose);
-
-  const saveKey = async (event: FormEvent) => {
-    event.preventDefault();
-    setSaving(true);
-    setMessage(null);
-    try {
-      const result = await onSaveApiKey(key);
-      if (result.ok) {
-        setKey('');
-        setMessage(result.warning ? { kind: 'info', text: result.warning } : null);
-      } else {
-        setMessage({ kind: 'error', text: result.error });
-      }
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const [savingAutostart, setSavingAutostart] = useState(false);
   const changeAutostart = async (enabled: boolean) => {
@@ -154,63 +135,41 @@ export function SetupDialog({
                   </span>
                 </label>
               )}
-            </section>
-
-            <section className="setup-step">
-              <h3 className="setup-step__title">
-                <span className={`setup-step__mark setup-step__mark--${status.apiKey !== 'missing' ? 'ok' : 'todo'}`} aria-hidden="true">
-                  {status.apiKey !== 'missing' ? '✓' : '2'}
-                </span>
-                Claude API key
-              </h3>
-
-              {status.apiKey === 'saved' ? (
-                <>
-                  <p>API key saved on this computer.</p>
-                  <div className="setup-step__actions">
-                    <button type="button" className="btn btn--secondary" onClick={() => void onClearApiKey()}>
-                      Remove saved key
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p>
-                    {status.apiKey === 'environment'
-                      ? 'Using the key from the ANTHROPIC_API_KEY environment variable. You can save a different key here instead.'
-                      : 'FocusGarden asks Claude which of your apps and sites were on-task. Paste an Anthropic API key to turn this on.'}
-                  </p>
-                  <form className="setup-key" onSubmit={saveKey}>
-                    <label htmlFor={keyInputId} className="setup-key__label">
-                      Anthropic API key
-                    </label>
-                    <div className="setup-key__row">
-                      <input
-                        id={keyInputId}
-                        className="task-form__input"
-                        type="password"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="sk-ant-…"
-                        value={key}
-                        onChange={(e) => setKey(e.target.value)}
-                      />
-                      <button type="submit" className="btn" disabled={saving || key.trim() === ''}>
-                        {saving ? 'Checking…' : 'Save key'}
-                      </button>
-                    </div>
-                  </form>
-                  <button type="button" className="link-button" onClick={() => onOpenLink('anthropicApiKeys')}>
-                    Get an API key
-                  </button>
-                </>
-              )}
-
               {message && (
                 <p className={`setup-message setup-message--${message.kind}`} role={message.kind === 'error' ? 'alert' : 'status'}>
                   {message.text}
                 </p>
               )}
+            </section>
+
+            <section className="setup-step">
+              <h3 className="setup-step__title">
+                <span className={`setup-step__mark setup-step__mark--${status.classifier === 'ready' ? 'ok' : 'todo'}`} aria-hidden="true">
+                  {status.classifier === 'ready' ? '✓' : '2'}
+                </span>
+                Task analysis
+              </h3>
+              {status.classifier === 'ready' ? (
+                <p>Connected to the FocusGarden service. There's no API key to set up.</p>
+              ) : (
+                <>
+                  <p>
+                    {status.classifier === 'unreachable'
+                      ? "Can't reach the FocusGarden service. Check your internet connection: you need to be online when you stop a task so it can be analyzed."
+                      : "The FocusGarden service isn't set up yet, so tasks can't be analyzed. Try again later."}
+                  </p>
+                  <div className="setup-step__actions">
+                    <button type="button" className="btn btn--secondary" onClick={recheck} disabled={checking}>
+                      {checking ? 'Checking…' : 'Check again'}
+                    </button>
+                  </div>
+                </>
+              )}
+              <p className="setup-step__note">
+                When a task stops, the names of the apps, websites and searches you used during it are sent through the
+                FocusGarden service to Claude, which labels each one on- or off-task. Time away from the computer is never
+                sent, and nothing is stored on the way.
+              </p>
             </section>
 
             <section className="setup-step">
@@ -312,7 +271,7 @@ function ResetDataStep({ onReset }: { onReset: (scope: ResetScope) => Promise<vo
         <>
           <p>
             Resetting erases every task, plant, prestige and trophy. You can keep your categories and plant mappings
-            or reset them too. Your saved API key is always kept.
+            or reset them too.
           </p>
           <div className="setup-step__actions">
             <button type="button" className="btn btn--secondary" onClick={() => confirm('progress')}>

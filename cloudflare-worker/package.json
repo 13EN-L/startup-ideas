@@ -1,0 +1,13 @@
+{
+  "name": "focusgarden-worker",
+  "private": true,
+  "description": "Cloudflare Worker holding FocusGarden's API keys and relaying its Claude requests.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "logs": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "4.160.1"
+  }
+}

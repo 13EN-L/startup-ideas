@@ -1,5 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { app, BrowserWindow, ipcMain, safeStorage, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -24,11 +23,11 @@ import {
 } from './activitywatch/launcher';
 import { createAnthropicClassifierModel } from './classifier/anthropicModel';
 import { fakeProcessCompletedTask } from './fakeServices';
+import { checkService, createServiceClient, describeServiceError } from './focusGardenService';
 import { processCompletedTask } from './pipeline';
 import { readPlantAbout } from './plantAbout';
-import { createSettingsStore, resolveApiKey, saveApiKey } from './settings';
+import { createSettingsStore } from './settings';
 import { createFileStore } from './storage/fileStore';
-import { verifyAnthropicApiKey } from './verifyApiKey';
 
 // Lets e2e tests isolate each run's saved state.
 if (process.env.FOCUSGARDEN_USER_DATA) {
@@ -40,7 +39,9 @@ const useFakeServices = process.env.FOCUSGARDEN_FAKE_SERVICES === '1';
 function registerIpc() {
   const userData = app.getPath('userData');
   const store = createFileStore(path.join(userData, 'focusgarden-state.json'));
-  const settings = createSettingsStore(createFileStore(path.join(userData, 'settings.json')), safeStorage);
+  const settings = createSettingsStore(createFileStore(path.join(userData, 'settings.json')));
+  // Keys users entered in older versions aren't needed any more; don't keep them around.
+  void settings.removeLegacyApiKey().catch(() => {});
   const activityWatch = new ActivityWatchClient();
 
   // Packaged builds keep ActivityWatch in resources/; `npm run dev` uses the
@@ -85,9 +86,6 @@ function registerIpc() {
 
   if (!useFakeServices) void ensureActivityWatch();
 
-  const currentApiKey = async () =>
-    resolveApiKey(await settings.getApiKey(), process.env.ANTHROPIC_API_KEY);
-
   ipcMain.handle(IPC.loadState, () => loadState(store));
   ipcMain.handle(IPC.saveState, (_event, state: AppState) => saveState(store, state));
 
@@ -96,11 +94,12 @@ function registerIpc() {
       return {
         activityWatchRunning: true,
         activityWatchBundled: false,
-        apiKey: 'environment',
+        classifier: 'ready',
         websiteTracking: 'page-titles',
         activityWatchAutostart: 'unavailable',
       };
     }
+    const service = checkService();
     const outcome = await ensureActivityWatch();
     const running = outcome === 'already-running' || outcome === 'started';
     // The extension creates its bucket the first time it reports a tab.
@@ -108,7 +107,7 @@ function registerIpc() {
     return {
       activityWatchRunning: running,
       activityWatchBundled: bundled,
-      apiKey: (await currentApiKey()).source,
+      classifier: await service,
       websiteTracking: extension ? 'extension' : 'page-titles',
       activityWatchAutostart: await autostart,
     };
@@ -118,10 +117,6 @@ function registerIpc() {
     autostart = syncAutostart(enabled === true);
     await autostart;
   });
-  ipcMain.handle(IPC.saveApiKey, (_event, key: string) =>
-    saveApiKey(String(key), { store: settings, verify: verifyAnthropicApiKey }),
-  );
-  ipcMain.handle(IPC.clearApiKey, () => settings.clearApiKey());
   ipcMain.handle(IPC.openExternal, async (_event, link: ExternalLink) => {
     // Only named links, so the renderer can never open an arbitrary URL.
     if (Object.hasOwn(EXTERNAL_LINKS, link)) await shell.openExternal(EXTERNAL_LINKS[link]);
@@ -136,14 +131,15 @@ function registerIpc() {
   ipcMain.handle(IPC.finishTask, async (_event, task: ActiveTask, endedAt: number) => {
     if (useFakeServices) return fakeProcessCompletedTask(task, endedAt);
 
-    const { key } = await currentApiKey();
-    if (!key) {
-      throw new Error('No Anthropic API key is set. Add one in Settings on the main page.');
-    }
     // Restart ActivityWatch if it was quit from the tray since FocusGarden opened.
     await ensureActivityWatch();
-    const classifier = createAnthropicClassifierModel(new Anthropic({ apiKey: key }));
-    return processCompletedTask({ activityWatch, classifier }, task, endedAt);
+    // Claude is reached through the FocusGarden service, which holds the API key.
+    const classifier = createAnthropicClassifierModel(createServiceClient());
+    try {
+      return await processCompletedTask({ activityWatch, classifier }, task, endedAt);
+    } catch (error) {
+      throw new Error(describeServiceError(error));
+    }
   });
 }
 

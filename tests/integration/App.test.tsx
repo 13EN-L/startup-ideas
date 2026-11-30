@@ -9,7 +9,7 @@ import { defaultCategories } from '../../src/core/categories';
 import { inCategory, makeActiveTask, makeCompletedTask, makeState, T0 } from '../fixtures';
 
 const NOW = T0 + 20 * 60_000;
-const READY: SetupStatus = { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'saved', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' };
+const READY: SetupStatus = { activityWatchRunning: true, activityWatchBundled: false, classifier: 'ready', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' };
 
 function fakeBridge(initial: AppState, finished?: CompletedTask, setup: SetupStatus = READY) {
   return {
@@ -17,8 +17,6 @@ function fakeBridge(initial: AppState, finished?: CompletedTask, setup: SetupSta
     saveState: vi.fn(async (_state: AppState) => {}),
     finishTask: vi.fn(async () => finished ?? makeCompletedTask()),
     getSetupStatus: vi.fn(async (): Promise<SetupStatus> => setup),
-    saveApiKey: vi.fn(async (_key: string) => ({ ok: true as const })),
-    clearApiKey: vi.fn(async () => {}),
     openExternal: vi.fn(async () => {}),
     getPlantAbout: vi.fn(async (): Promise<string | null> => 'Pines are evergreen conifers.'),
     setActivityWatchAutostart: vi.fn(async (_enabled: boolean) => {}),
@@ -64,7 +62,7 @@ describe('#20 launch restore', () => {
 
 describe('first-run setup', () => {
   it('opens the setup window on launch when something is missing', async () => {
-    renderApp(fakeBridge(makeState(), undefined, { activityWatchRunning: false, activityWatchBundled: false, apiKey: 'missing', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' }));
+    renderApp(fakeBridge(makeState(), undefined, { activityWatchRunning: false, activityWatchBundled: false, classifier: 'ready', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' }));
     expect(await screen.findByRole('dialog', { name: 'Set up FocusGarden' })).toBeInTheDocument();
   });
 
@@ -74,18 +72,22 @@ describe('first-run setup', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('re-checks after a key is saved and can be closed to use the app', async () => {
+  it("doesn't open setup at launch just because the FocusGarden service is unreachable", async () => {
+    renderApp(fakeBridge(makeState(), undefined, { ...READY, classifier: 'unreachable' }));
+    await screen.findByRole('button', { name: 'Tasks' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('re-checks the FocusGarden service from Settings once back online', async () => {
     const user = userEvent.setup();
-    const bridge = fakeBridge(makeState(), undefined, { activityWatchRunning: true, activityWatchBundled: false, apiKey: 'missing', websiteTracking: 'page-titles', activityWatchAutostart: 'unavailable' });
+    const bridge = fakeBridge(makeState(), undefined, { ...READY, classifier: 'unreachable' });
     renderApp(bridge);
+    await user.click(await screen.findByRole('button', { name: 'Settings' }));
+    expect(await screen.findByText(/Can't reach the FocusGarden service/)).toBeInTheDocument();
 
-    await user.type(await screen.findByLabelText('Anthropic API key'), 'sk-ant-api03-abcdefghijklmnopqrstuvwxyz');
     bridge.getSetupStatus.mockResolvedValue(READY);
-    await user.click(screen.getByRole('button', { name: 'Save key' }));
-
-    expect(bridge.saveApiKey).toHaveBeenCalledWith('sk-ant-api03-abcdefghijklmnopqrstuvwxyz');
-    await user.click(await screen.findByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByText(/Connected to the FocusGarden service/)).toBeInTheDocument();
   });
 
   it('reopens from Settings on the Main page', async () => {
@@ -96,7 +98,7 @@ describe('first-run setup', () => {
 });
 
 describe('reset all data', () => {
-  it('erases tasks and the garden from Settings, saves that, and keeps the API key', async () => {
+  it('erases tasks and the garden from Settings and saves that', async () => {
     const user = userEvent.setup();
     const bridge = fakeBridge(
       makeState({
@@ -113,7 +115,6 @@ describe('reset all data', () => {
 
     expect(await screen.findByText('All data was reset.')).toBeInTheDocument();
     expect(lastSaved(bridge)).toEqual(makeState());
-    expect(bridge.clearApiKey).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Old essay' })).not.toBeInTheDocument();
   });
 
