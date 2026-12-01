@@ -308,7 +308,8 @@ describe('GardenPage growth replay', () => {
 describe('GardenPage help', () => {
   it('has a Help button and help text on the trophies, Home sign and the first plot only', () => {
     renderGarden({ pine: { plant: 'pine', totalMinutes: 3 }, corn: { plant: 'corn', totalMinutes: 1 } });
-    expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Help' })).toHaveClass('help-button');
+    expect(screen.getByRole('button', { name: 'Help' }).className).toBe('btn btn--secondary help-button');
     expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('data-help', HELP.home);
     expect(document.querySelector('.garden-logo')).toHaveAttribute('data-help', HELP.trophies);
     expect(screen.getByTestId('plot-pine')).toHaveAttribute('data-help', HELP.plot);

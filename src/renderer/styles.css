@@ -166,7 +166,8 @@ button {
 
 /* Static skies: five spots around the central window. */
 .clouds--static .cloud:nth-child(1) { left: 5%; top: 10%; }
-.clouds--static .cloud:nth-child(2) { right: 5%; top: 8%; }
+/* Lower than the others, clear of the Help button in the top-right corner. */
+.clouds--static .cloud:nth-child(2) { right: 5%; top: 24%; }
 .clouds--static .cloud:nth-child(3) { left: 3%; top: 56%; }
 .clouds--static .cloud:nth-child(4) { right: 3%; top: 52%; }
 .clouds--static .cloud:nth-child(5) { left: 50%; top: 3%; transform: translateX(-50%); }
@@ -1455,23 +1456,16 @@ button.cloud__body:hover {
 
 /* ---------- Help ---------- */
 
-/* Task and Garden pages: Help sits in the sky's top or bottom right corner. */
+/* The same spot and size on every page: the top-right corner of the window. */
 .help-button {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  width: 96px;
+  height: 44px;
+  padding: 0;
   background: var(--beige);
-}
-
-.help-button--corner {
-  position: absolute;
-  right: 2%;
-  bottom: 5%;
-  z-index: 2;
-}
-
-.help-button--garden {
-  position: absolute;
-  top: 8%;
-  right: 3%;
-  z-index: 2;
 }
 
 /* A light dim over the page; any click closes it. */
@@ -1483,7 +1477,9 @@ button.cloud__body:hover {
   cursor: pointer;
 }
 
-.help__ring {
+/* Help and the tutorial ring the things they explain the same way. */
+.help__ring,
+.tutorial__ring {
   position: absolute;
   border: 3px solid var(--beige);
   border-radius: 12px;
@@ -1560,22 +1556,11 @@ button.cloud__body:hover {
   z-index: 30;
 }
 
-.tutorial__backdrop,
-.tutorial__shade {
-  position: absolute;
-  background: rgba(76, 40, 2, 0.55);
-}
-
+/* The same light dim as Help. */
 .tutorial__backdrop {
-  inset: 0;
-}
-
-/* A light ring around the element being explained; the shades dim the rest. */
-.tutorial__spotlight {
   position: absolute;
-  border: 4px solid var(--beige);
-  border-radius: 12px;
-  pointer-events: none;
+  inset: 0;
+  background: rgba(76, 40, 2, 0.35);
 }
 
 .tutorial__card {
@@ -1598,12 +1583,13 @@ button.cloud__body:hover {
   transform: translate(-50%, -50%);
 }
 
-/* A pointer from the card to the spotlit element. */
+/* A pointer from the card to the first ringed element, like a Help bubble's tail. */
 .tutorial__card--below::before,
-.tutorial__card--above::before {
+.tutorial__card--above::before,
+.tutorial__card--left::before,
+.tutorial__card--right::before {
   content: '';
   position: absolute;
-  left: calc(var(--arrow-x) - 12px);
   width: 0;
   height: 0;
   border: 12px solid transparent;
@@ -1611,12 +1597,26 @@ button.cloud__body:hover {
 
 .tutorial__card--below::before {
   top: -24px;
+  left: calc(var(--tail) - 12px);
   border-bottom-color: var(--dark-brown);
 }
 
 .tutorial__card--above::before {
   bottom: -24px;
+  left: calc(var(--tail) - 12px);
   border-top-color: var(--dark-brown);
+}
+
+.tutorial__card--right::before {
+  left: -24px;
+  top: calc(var(--tail) - 12px);
+  border-right-color: var(--dark-brown);
+}
+
+.tutorial__card--left::before {
+  right: -24px;
+  top: calc(var(--tail) - 12px);
+  border-left-color: var(--dark-brown);
 }
 
 .tutorial__progress {

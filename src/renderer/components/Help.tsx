@@ -64,52 +64,67 @@ export function layoutBubbles(
   return reverse.misses < forward.misses ? reverse.placed : forward.placed;
 }
 
+type Viewport = { width: number; height: number };
+
+/**
+ * Every place a bubble could go beside a target, best first: below or above
+ * (whichever has more room) then the sides, each centred on the target and
+ * then lined up with either end of it, so bubbles for buttons stacked close
+ * together can sit side by side.
+ */
+function candidateBoxes(target: Box, width: number, height: number, viewport: Viewport): PlacedBubble[] {
+  const cx = target.left + target.width / 2;
+  const cy = target.top + target.height / 2;
+  const vertical: Side[] = cy > viewport.height * 0.6 ? ['above', 'below'] : ['below', 'above'];
+  const horizontal: Side[] = cx > viewport.width / 2 ? ['left', 'right'] : ['right', 'left'];
+  return [...vertical, ...horizontal].flatMap((side): PlacedBubble[] => {
+    if (side === 'below' || side === 'above') {
+      const top = side === 'below' ? target.top + target.height + GAP : target.top - GAP - height;
+      return [cx - width / 2, target.left, target.left + target.width - width].map((x) => {
+        const left = clamp(x, MARGIN, viewport.width - width - MARGIN);
+        return { left, top, width, height, side, tail: clamp(cx - left, 14, width - 14) };
+      });
+    }
+    const left = side === 'right' ? target.left + target.width + GAP : target.left - GAP - width;
+    return [cy - height / 2, target.top, target.top + target.height - height].map((y) => {
+      const top = clamp(y, MARGIN, viewport.height - height - MARGIN);
+      return { left, top, width, height, side, tail: clamp(cy - top, 14, height - 14) };
+    });
+  });
+}
+
+const onScreen = (b: Box, viewport: Viewport) =>
+  b.left >= MARGIN && b.top >= MARGIN && b.left + b.width <= viewport.width - MARGIN && b.top + b.height <= viewport.height - MARGIN;
+
+/**
+ * The first spot beside `target` for a bubble of this size that is fully on
+ * screen and covers none of `avoid`, or null if there is none.
+ */
+export function placeBubble(target: Box, width: number, height: number, viewport: Viewport, avoid: Box[] = []): PlacedBubble | null {
+  return (
+    candidateBoxes(target, width, height, viewport).find(
+      (b) => onScreen(b, viewport) && !avoid.some((o) => overlaps(b, o)),
+    ) ?? null
+  );
+}
+
 function placeInOrder(
   items: { target: Box; width: number; height: number }[],
-  viewport: { width: number; height: number },
+  viewport: Viewport,
   obstacles: Box[],
   order: number[],
 ): { placed: PlacedBubble[]; misses: number } {
   const placed: PlacedBubble[] = [];
   const result: PlacedBubble[] = new Array(items.length);
-  const targets = items.map((i) => i.target);
   let misses = 0;
 
   for (const index of order) {
     const { target, width, height } = items[index];
-    const cx = target.left + target.width / 2;
-    const cy = target.top + target.height / 2;
-    const vertical: Side[] = cy > viewport.height * 0.6 ? ['above', 'below'] : ['below', 'above'];
-    const horizontal: Side[] = cx > viewport.width / 2 ? ['left', 'right'] : ['right', 'left'];
-    const sides = [...vertical, ...horizontal];
-
-    // Each side is tried centred on the target, then lined up with either end
-    // of it, so bubbles for buttons stacked close together can sit side by side.
-    const boxesFor = (side: Side): PlacedBubble[] => {
-      if (side === 'below' || side === 'above') {
-        const top = side === 'below' ? target.top + target.height + GAP : target.top - GAP - height;
-        return [cx - width / 2, target.left, target.left + target.width - width].map((x) => {
-          const left = clamp(x, MARGIN, viewport.width - width - MARGIN);
-          return { left, top, width, height, side, tail: clamp(cx - left, 14, width - 14) };
-        });
-      }
-      const left = side === 'right' ? target.left + target.width + GAP : target.left - GAP - width;
-      return [cy - height / 2, target.top, target.top + target.height - height].map((y) => {
-        const top = clamp(y, MARGIN, viewport.height - height - MARGIN);
-        return { left, top, width, height, side, tail: clamp(cy - top, 14, height - 14) };
-      });
-    };
-    const onScreen = (b: Box) =>
-      b.left >= MARGIN && b.top >= MARGIN && b.left + b.width <= viewport.width - MARGIN && b.top + b.height <= viewport.height - MARGIN;
-    const clear = (b: Box) =>
-      !placed.some((p) => overlaps(b, p)) &&
-      !targets.some((t, i) => i !== index && overlaps(b, t)) &&
-      !obstacles.some((o) => overlaps(b, o));
-
-    const candidates = sides.flatMap(boxesFor);
-    const fit = candidates.find((b) => onScreen(b) && clear(b));
+    const avoid = [...placed, ...items.filter((_, i) => i !== index).map((i) => i.target), ...obstacles];
+    const fit = placeBubble(target, width, height, viewport, avoid);
     if (!fit) misses++;
-    const bubble = fit ?? candidates.find(onScreen) ?? candidates[0];
+    const candidates = candidateBoxes(target, width, height, viewport);
+    const bubble = fit ?? candidates.find((b) => onScreen(b, viewport)) ?? candidates[0];
     placed.push(bubble);
     result[index] = bubble;
   }
@@ -121,7 +136,7 @@ interface Target {
   box: Box;
 }
 
-const boxOf = (element: Element): Box => {
+export const boxOf = (element: Element): Box => {
   const rect = element.getBoundingClientRect();
   return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
 };
@@ -224,17 +239,21 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** The Help button; it shows the help bubbles for whatever page it is on. */
-export function HelpButton({ className = '' }: { className?: string }) {
+/**
+ * The Help button, in the same top-right spot and at the same size on every
+ * page; it shows the help bubbles for whatever page it is on.
+ */
+export function HelpButton() {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
       <button
         type="button"
-        className={`btn btn--secondary help-button ${className}`.trim()}
+        className="btn btn--secondary help-button"
         onClick={() => setOpen(true)}
         data-help-obstacle=""
+        data-tutorial="help"
       >
         Help
       </button>

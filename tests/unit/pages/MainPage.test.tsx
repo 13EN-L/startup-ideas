@@ -63,16 +63,19 @@ describe('MainPage corner buttons', () => {
     setup({ onOpenSettings: vi.fn(), onOpenTutorial: vi.fn() });
     expect(screen.getByRole('button', { name: 'Tasks' })).toHaveAttribute('data-tutorial', 'tasks');
     expect(screen.getByRole('button', { name: 'Open garden' })).toHaveAttribute('data-tutorial', 'garden');
-    expect(document.querySelector('[data-tutorial="clouds"]')).toHaveTextContent('Essay');
-    expect(document.querySelector('[data-tutorial="corner"]')).toContainElement(screen.getByRole('button', { name: 'Settings' }));
+    expect([...document.querySelectorAll('[data-tutorial="clouds"]')].map((c) => c.textContent)).toEqual(['Essay', 'Gym']);
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('data-tutorial', 'settings');
+    expect(screen.getByRole('button', { name: 'Tutorial' })).toHaveAttribute('data-tutorial', 'tutorial');
+    expect(screen.getByRole('button', { name: 'Help' })).toHaveAttribute('data-tutorial', 'help');
   });
 });
 
 describe('MainPage help', () => {
-  it('has a Help button above Tutorial and Settings, and help text on each control', () => {
+  it('has the Help button (fixed in the top-right corner) and help text on each control', () => {
     setup({ onOpenSettings: vi.fn(), onOpenTutorial: vi.fn() });
     const [help, tutorial] = [screen.getByRole('button', { name: 'Help' }), screen.getByRole('button', { name: 'Tutorial' })];
-    expect(help.compareDocumentPosition(tutorial) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(help).toHaveClass('help-button');
+    expect(help.closest('.corner-buttons')).toBeNull();
     expect(screen.getByRole('button', { name: 'Tasks' })).toHaveAttribute('data-help', HELP.tasks);
     expect(screen.getByRole('button', { name: 'Open garden' })).toHaveAttribute('data-help', HELP.gardenStrip);
     expect(tutorial).toHaveAttribute('data-help', HELP.tutorial);

@@ -84,6 +84,7 @@ export function GardenPage({
 
   return (
     <div className="page page--garden">
+      <HelpButton />
       <section className="sky sky--garden">
         <div className="garden-logo" data-help={HELP.trophies}>
           <h1 className="logo">FocusGarden</h1>
@@ -96,7 +97,6 @@ export function GardenPage({
         </div>
         <DecorativeClouds />
         <HomeButton activeTasks={[]} onClick={onNavigateHome} help={HELP.home} />
-        <HelpButton className="help-button--garden" />
       </section>
 
       <section className="grass" aria-label="Garden">

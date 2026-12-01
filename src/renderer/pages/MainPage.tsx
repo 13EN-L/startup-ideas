@@ -29,16 +29,17 @@ export function MainPage({
 }: MainPageProps) {
   return (
     <div className="page page--main">
+      <HelpButton />
       <section className="sky sky--main">
         <Clouds tasks={recentTasks} onSelect={onOpenTaskResult} />
-        <div className="corner-buttons" data-tutorial="corner">
-          <HelpButton className="corner-buttons__button" />
+        <div className="corner-buttons">
           {onOpenTutorial && (
             <button
               type="button"
               className="btn btn--secondary corner-buttons__button"
               onClick={onOpenTutorial}
               data-help={HELP.tutorial}
+              data-tutorial="tutorial"
             >
               Tutorial
             </button>
@@ -49,6 +50,7 @@ export function MainPage({
               className="btn btn--secondary corner-buttons__button"
               onClick={onOpenSettings}
               data-help={HELP.settings}
+              data-tutorial="settings"
             >
               Settings
             </button>

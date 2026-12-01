@@ -79,7 +79,8 @@ describe('#20 TaskPage result popups', () => {
 describe('TaskPage help', () => {
   it('has a Help button and help text on the form, pen, Home sign and newest cloud', () => {
     setup();
-    expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Help' })).toHaveClass('help-button');
+    expect(screen.getByRole('button', { name: 'Help' }).className).toBe('btn btn--secondary help-button');
     expect(screen.getByRole('combobox', { name: 'category' })).toHaveAttribute('data-help', HELP.category);
     expect(screen.getByRole('textbox', { name: 'Task name' })).toHaveAttribute('data-help', HELP.taskName);
     expect(screen.getByRole('button', { name: 'start task' })).toHaveAttribute('data-help', HELP.startTask);

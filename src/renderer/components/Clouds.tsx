@@ -19,7 +19,7 @@ export function Clouds({ tasks, onSelect }: CloudsProps) {
         <li
           key={task.id}
           className="cloud"
-          data-tutorial={index === 0 ? 'clouds' : undefined}
+          data-tutorial="clouds"
           data-help={index === 0 ? HELP.recentTasks : undefined}
         >
           <button type="button" className="cloud__body" onClick={() => onSelect(task.id)}>

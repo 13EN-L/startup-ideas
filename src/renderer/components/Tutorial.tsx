@@ -1,18 +1,25 @@
 // The first-launch tour of FocusGarden, replayable from the Tutorial button on
-// the Main page. Steps about something on the Main page spotlight the real
-// element (marked with data-tutorial="..."); the others show a card in the
-// middle with a small illustration made from the app's own art.
+// the Main page. Like Help, it dims the page and rings every button or area a
+// step talks about (elements marked data-tutorial="..."); the step's card is a
+// speech bubble pointing at the first of them. Steps about other pages ring
+// the Main page button that leads there; steps with nothing to point at show
+// the card in the middle. Some cards have an illustration from the app's art.
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { GROWTH_STAGES } from '../../shared/constants';
 import type { AnimalId, PlantId } from '../../shared/types';
 import { animalImage, plantImage, plantPreviewImage, trophyImage } from '../assets';
+import { boxOf, placeBubble, type Box, type PlacedBubble } from './Help';
 
 export interface TutorialStep {
   id: string;
   title: string;
   body: ReactNode;
-  /** data-tutorial value of the element to spotlight; centered when absent or not on screen. */
-  target?: string;
+/**
+   * data-tutorial values of everything this step talks about; each matching
+   * element on screen gets a ring, and the card points at the first. With
+   * none on screen the card is centered.
+   */
+  targets?: string[];
   art?: ReactNode;
 }
 
@@ -134,17 +141,18 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         <strong>start task</strong>. FocusGarden checks it looks like a task you can do on a computer.
       </>
     ),
-    target: 'tasks',
+    targets: ['tasks'],
   },
   {
     id: 'pen',
     title: 'Each task gets an animal',
     body: (
       <>
-        Every running task adds an animal to the pen, up to three at once. When you're done, click its animal and
-        press <strong>Stop</strong>. You can close FocusGarden while a task runs.
+        On the Task page, every running task adds an animal to the pen, up to three at once. When you're done,
+        click its animal and press <strong>Stop</strong>. You can close FocusGarden while a task runs.
       </>
     ),
+    targets: ['tasks'],
     art: <PenArt />,
   },
   {
@@ -156,7 +164,8 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'growth',
     title: 'Plants grow in six stages',
-    body: 'Every 6 minutes of on-task time grows a plant one stage. A full-grown plant starts over with +1 prestige, and your total prestige earns trophies.',
+    body: 'Every 6 minutes of on-task time grows a plant in your garden one stage. A full-grown plant starts over with +1 prestige, and your total prestige earns trophies.',
+    targets: ['garden'],
     art: <GrowthArt />,
   },
   {
@@ -169,80 +178,37 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
         afterwards.
       </>
     ),
+    targets: ['settings'],
     art: <MappingArt />,
   },
   {
     id: 'garden',
     title: 'Visit your garden',
     body: 'Click here to see your plants. Click any plant for its growth and every task that grew it.',
-    target: 'garden',
+    targets: ['garden'],
   },
   {
     id: 'clouds',
     title: 'Recent tasks float by',
     body: 'Your five most recent tasks appear as clouds in the sky. Click one to see what you did and how much was on-task.',
-    target: 'clouds',
+    targets: ['clouds'],
   },
   {
     id: 'corner',
     title: 'Help, Settings and this tour',
     body: 'Help explains every button on the page you are on. Settings checks your setup and has the category editor. Replay this tutorial any time with the Tutorial button.',
-    target: 'corner',
+    targets: ['help', 'tutorial', 'settings'],
   },
 ];
 
-const GAP = 16;
-const EDGE = 16;
-const CARD_WIDTH = 440;
-
-interface Placement {
-  spotlight: { top: number; left: number; width: number; height: number };
-  card: { left: number; top?: number; bottom?: number; side: 'below' | 'above'; arrowX: number };
-}
-
-/** Where to draw the spotlight and card for a target, or null to center the card. */
-export function placeAround(rect: DOMRect, viewport: { width: number; height: number }): Placement {
-  const pad = 8;
-  const spotlight = { top: rect.top - pad, left: rect.left - pad, width: rect.width + 2 * pad, height: rect.height + 2 * pad };
-  const width = Math.min(CARD_WIDTH, viewport.width - 2 * EDGE);
-  const centerX = rect.left + rect.width / 2;
-  const left = Math.max(EDGE, Math.min(centerX - width / 2, viewport.width - width - EDGE));
-  const arrowX = Math.max(24, Math.min(centerX - left, width - 24));
-  // Card on whichever side of the target has more room.
-  const below = rect.top + rect.height / 2 < viewport.height / 2;
-  return below
-    ? { spotlight, card: { left, top: spotlight.top + spotlight.height + GAP, side: 'below', arrowX } }
-    : { spotlight, card: { left, bottom: viewport.height - spotlight.top + GAP, side: 'above', arrowX } };
-}
-
-function findTarget(target: string | undefined): HTMLElement | null {
-  if (!target) return null;
-  const element = document.querySelector<HTMLElement>(`[data-tutorial="${target}"]`);
-  if (!element) return null;
-  const rect = element.getBoundingClientRect();
-  // jsdom (and hidden elements) report an empty box: treat as not on screen.
-  return rect.width > 0 && rect.height > 0 ? element : null;
-}
-
-/**
- * Dims the page except for `hole`: four plain panels around it plus a light
- * ring. (A huge box-shadow does the same in one element but is very slow to
- * paint, which froze software-rendered windows.)
- */
-function Spotlight({ hole }: { hole: Placement['spotlight'] }) {
-  const top = Math.max(0, hole.top);
-  const left = Math.max(0, hole.left);
-  const bottom = hole.top + hole.height;
-  const right = hole.left + hole.width;
-  return (
-    <div aria-hidden="true">
-      <div className="tutorial__shade" style={{ top: 0, left: 0, right: 0, height: top }} />
-      <div className="tutorial__shade" style={{ top: bottom, left: 0, right: 0, bottom: 0 }} />
-      <div className="tutorial__shade" style={{ top, left: 0, width: left, height: bottom - top }} />
-      <div className="tutorial__shade" style={{ top, left: right, right: 0, height: bottom - top }} />
-      <div className="tutorial__spotlight" style={hole} />
-    </div>
-  );
+/** The on-screen boxes of everything a step talks about, in the step's order. */
+function findTargets(targets: string[] | undefined): Box[] {
+  return (targets ?? [])
+    .flatMap((t) => [...document.querySelectorAll(`[data-tutorial="${t}"]`)])
+    .map(boxOf)
+    .filter(
+      (b) => b.width > 0 && b.height > 0 && b.left + b.width > 0 && b.top + b.height > 0 && b.left < window.innerWidth && b.top < window.innerHeight,
+    );
 }
 
 export interface TutorialProps {
@@ -254,23 +220,45 @@ export function Tutorial({ onClose, steps = TUTORIAL_STEPS }: TutorialProps) {
   const titleId = useId();
   const bodyId = useId();
   const [index, setIndex] = useState(0);
-  const [placement, setPlacement] = useState<Placement | null>(null);
+  const [rings, setRings] = useState<Box[]>([]);
+  // Where the card goes, worked out for one set of rings (bubble null: centered).
+  // compact drops the illustration, for when the full card doesn't fit.
+  const [layout, setLayout] = useState<{ rings: Box[]; compact: boolean; bubble: PlacedBubble | null; done: boolean } | null>(
+    null,
+  );
+  const cardRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const step = steps[index];
   const last = index === steps.length - 1;
 
-  const measure = useCallback(() => {
-    const element = findTarget(step.target);
-    setPlacement(
-      element ? placeAround(element.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight }) : null,
-    );
-  }, [step.target]);
-
-  useLayoutEffect(measure, [measure]);
+  const collect = useCallback(() => setRings(findTargets(step.targets)), [step]);
+  useLayoutEffect(collect, [collect]);
   useEffect(() => {
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [measure]);
+    window.addEventListener('resize', collect);
+    return () => window.removeEventListener('resize', collect);
+  }, [collect]);
+
+  // Second pass: the card renders hidden first so its real size can be
+  // measured. If it fits nowhere clear of the rings, it tries again without its
+  // illustration, and only then goes in the middle.
+  useLayoutEffect(() => {
+    const current = layout?.rings === rings ? layout : null;
+    if (current?.done) return;
+    const compact = current?.compact ?? false;
+    const size = cardRef.current?.getBoundingClientRect();
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const help = [...document.querySelectorAll('[data-help-obstacle]')].map(boxOf);
+    const bubble =
+      rings.length > 0 && size
+        ? placeBubble(rings[0], size.width, size.height, viewport, [...rings.map(padded), ...help])
+        : null;
+    if (!bubble && rings.length > 0 && step.art && !compact) {
+      setLayout({ rings, compact: true, bubble: null, done: false });
+      return;
+    }
+    setLayout({ rings, compact, bubble, done: true });
+  }, [rings, layout, step.art]);
+
   useEffect(() => nextRef.current?.focus(), [index]);
 
   const next = useCallback(() => (last ? onClose() : setIndex((i) => i + 1)), [last, onClose]);
@@ -286,17 +274,27 @@ export function Tutorial({ onClose, steps = TUTORIAL_STEPS }: TutorialProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose, next, back]);
 
-  const card = placement?.card;
+  const current = layout?.rings === rings ? layout : null;
+  const placed = current?.done ?? false;
+  const compact = current?.compact ?? false;
+  const bubble = placed ? current!.bubble : null;
+  const cardClass = bubble ? `tutorial__card--${bubble.side}` : 'tutorial__card--center';
+  const cardStyle = !placed
+    ? { left: 0, top: 0, visibility: 'hidden' as const }
+    : bubble
+      ? { left: bubble.left, top: bubble.top, ['--tail' as string]: `${bubble.tail}px` }
+      : undefined;
+
   return (
     <div className="tutorial" data-testid="tutorial">
-      {placement ? (
-        <Spotlight hole={placement.spotlight} />
-      ) : (
-        <div className="tutorial__backdrop" aria-hidden="true" />
-      )}
+      <div className="tutorial__backdrop" aria-hidden="true" />
+      {rings.map((box, i) => (
+        <div key={`${index}-${i}`} className="tutorial__ring" style={padded(box)} aria-hidden="true" />
+      ))}
       <div
-        className={`tutorial__card${card ? ` tutorial__card--${card.side}` : ' tutorial__card--center'}`}
-        style={card ? { left: card.left, top: card.top, bottom: card.bottom, ['--arrow-x' as string]: `${card.arrowX}px` } : undefined}
+        ref={cardRef}
+        className={`tutorial__card ${cardClass}`}
+        style={cardStyle}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -311,7 +309,7 @@ export function Tutorial({ onClose, steps = TUTORIAL_STEPS }: TutorialProps) {
         <p id={bodyId} className="tutorial__body">
           {step.body}
         </p>
-        {step.art}
+        {!compact && step.art}
         <div className="tutorial__dots" aria-hidden="true">
           {steps.map((s, i) => (
             <span key={s.id} className={`tutorial__dot${i === index ? ' tutorial__dot--current' : ''}`} />
@@ -335,4 +333,9 @@ export function Tutorial({ onClose, steps = TUTORIAL_STEPS }: TutorialProps) {
       </div>
     </div>
   );
+}
+
+/** A ring sits a little outside the element it highlights. */
+function padded(box: Box): Box {
+  return { left: box.left - 6, top: box.top - 6, width: box.width + 12, height: box.height + 12 };
 }

@@ -41,6 +41,7 @@ export function TaskPage({
 
   return (
     <div className="page page--task">
+      <HelpButton />
       <section className="sky sky--task">
         <Clouds tasks={recentTasks} onSelect={setResultTaskId} />
         <div className="window">
@@ -52,7 +53,6 @@ export function TaskPage({
           />
         </div>
         <HomeButton activeTasks={activeTasks} onClick={onNavigateHome} help={HELP.homeFromTasks} />
-        <HelpButton className="help-button--corner" />
       </section>
 
       <AnimalPen activeTasks={activeTasks} now={now} onStopTask={onStopTask} />
