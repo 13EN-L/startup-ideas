@@ -7,6 +7,7 @@ import { completeTask, startTask, stopTask, type StartTaskInput } from '../core/
 import type { FocusGardenBridge, SetupStatus } from '../shared/bridge';
 import type { AppState, Category, Route } from '../shared/types';
 import { isSetupComplete, SetupDialog, type ResetScope } from './components/SetupDialog';
+import { Tutorial } from './components/Tutorial';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { GardenPage } from './pages/GardenPage';
 import { MainPage } from './pages/MainPage';
@@ -38,6 +39,7 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
   const [error, setError] = useState<string | null>(null);
   const [setupStatus, setSetupStatus] = useState<SetupStatus | null>(null);
   const [setupOpen, setSetupOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const now = useNow(clock);
 
   const refreshSetup = useCallback(async () => {
@@ -158,10 +160,29 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
     void refreshSetup();
   }, [refreshSetup]);
 
+  // First launch: the tutorial plays on the Main page once setup has been
+  // checked, and never on top of the setup window.
+  useEffect(() => {
+    if (state && !state.tutorialSeen && state.route === 'main' && setupStatus !== null && !setupOpen) {
+      setTutorialOpen(true);
+    }
+  }, [state, setupStatus, setupOpen]);
+
+  const closeTutorial = useCallback(() => {
+    setTutorialOpen(false);
+    const current = stateRef.current;
+    if (!current || current.tutorialSeen) return;
+    const next = { ...current, tutorialSeen: true };
+    stateRef.current = next;
+    setState(next);
+  }, []);
+
   // Settings is only reachable from the Main page, where no task is active.
   const handleReset = useCallback(async (scope: ResetScope) => {
     const current = stateRef.current;
     const next = createInitialState(scope === 'progress' && current ? current.categories : undefined);
+    // Resetting the garden doesn't make the user new to FocusGarden.
+    if (current?.tutorialSeen) next.tutorialSeen = true;
     resetCount.current++;
     skipNextSave.current = true;
     stateRef.current = next;
@@ -186,8 +207,10 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
           onOpenTaskResult={(id) => navigate('task', id)}
           onOpenGarden={() => navigate('garden')}
           onOpenSettings={openSettings}
+          onOpenTutorial={() => setTutorialOpen(true)}
         />
       )}
+      {state.route === 'main' && tutorialOpen && !setupOpen && <Tutorial onClose={closeTutorial} />}
       {state.route === 'task' && (
         <TaskPage
           activeTasks={state.activeTasks}

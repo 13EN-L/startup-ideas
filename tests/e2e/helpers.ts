@@ -1,7 +1,8 @@
 import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { createInitialState } from '../../src/core/persistence';
 
 export interface LaunchedApp {
   app: ElectronApplication;
@@ -25,8 +26,11 @@ export async function launchApp(userDataDir: string): Promise<LaunchedApp> {
   return { app, page };
 }
 
+/** A new profile that starts past the first-launch tutorial, so it doesn't cover the app. */
 export async function makeUserDataDir(): Promise<string> {
-  return mkdtemp(path.join(tmpdir(), 'focusgarden-e2e-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'focusgarden-e2e-'));
+  await writeFile(path.join(dir, 'focusgarden-state.json'), JSON.stringify({ ...createInitialState(), tutorialSeen: true }));
+  return dir;
 }
 
 export async function removeUserDataDir(dir: string): Promise<void> {

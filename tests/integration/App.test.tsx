@@ -378,3 +378,62 @@ describe('Gemini checks a task before it starts', () => {
     await waitFor(() => expect(lastSaved(bridge)?.activeTasks.map((t) => t.name)).toEqual(['Go for a run']));
   });
 });
+
+describe('first-launch tutorial', () => {
+  it('plays on first launch and is remembered once finished or skipped', async () => {
+    const user = userEvent.setup();
+    const bridge = fakeBridge(makeState({ tutorialSeen: undefined }));
+    renderApp(bridge);
+    expect(await screen.findByRole('dialog', { name: 'Welcome to FocusGarden' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Skip tutorial' }));
+    expect(screen.queryByTestId('tutorial')).not.toBeInTheDocument();
+    await waitFor(() => expect(lastSaved(bridge)?.tutorialSeen).toBe(true));
+  });
+
+  it('does not play again once seen', async () => {
+    renderApp(fakeBridge(makeState({ tutorialSeen: true })));
+    await screen.findByRole('button', { name: 'Tasks' });
+    expect(screen.queryByTestId('tutorial')).not.toBeInTheDocument();
+  });
+
+  it('waits until the setup window is closed', async () => {
+    const user = userEvent.setup();
+    renderApp(fakeBridge(makeState({ tutorialSeen: undefined }), undefined, { ...READY, activityWatchRunning: false }));
+    await screen.findByRole('dialog', { name: 'Set up FocusGarden' });
+    expect(screen.queryByTestId('tutorial')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Skip for now' }));
+    expect(await screen.findByRole('dialog', { name: 'Welcome to FocusGarden' })).toBeInTheDocument();
+  });
+
+  it('waits for the Main page when the app reopens on another page', async () => {
+    renderApp(fakeBridge(makeState({ tutorialSeen: undefined, route: 'garden' })));
+    await screen.findByRole('button', { name: 'Home' });
+    expect(screen.queryByTestId('tutorial')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Home' }));
+    expect(await screen.findByRole('dialog', { name: 'Welcome to FocusGarden' })).toBeInTheDocument();
+  });
+
+  it('replays from the Tutorial button above Settings', async () => {
+    const user = userEvent.setup();
+    renderApp(fakeBridge(makeState()));
+    await user.click(await screen.findByRole('button', { name: 'Tutorial' }));
+    expect(screen.getByRole('dialog', { name: 'Welcome to FocusGarden' })).toBeInTheDocument();
+    for (let i = 0; i < 8; i++) await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Start growing' }));
+    expect(screen.queryByTestId('tutorial')).not.toBeInTheDocument();
+  });
+
+  it('keeps the tutorial seen through a reset', async () => {
+    const user = userEvent.setup();
+    const bridge = fakeBridge(makeState());
+    renderApp(bridge);
+    await user.click(await screen.findByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Reset categories, tasks, and plants' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, erase everything' }));
+    await waitFor(() => expect(lastSaved(bridge)?.tutorialSeen).toBe(true));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByTestId('tutorial')).not.toBeInTheDocument();
+  });
+});

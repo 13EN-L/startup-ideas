@@ -58,6 +58,12 @@ describe('#20 serialize / deserialize', () => {
     expect(deserializeState(serializeState(state))).toEqual(state);
   });
 
+  it('remembers whether the tutorial was seen, and treats older saves as not seen', () => {
+    expect(deserializeState(serializeState(makeState({ tutorialSeen: true }))).tutorialSeen).toBe(true);
+    expect(deserializeState(serializeState(makeState({ tutorialSeen: undefined }))).tutorialSeen).toBeUndefined();
+    expect(deserializeState(JSON.stringify({ ...makeState(), tutorialSeen: 'yes' }))).toEqual(createInitialState());
+  });
+
   it('round-trips edited categories, the categories page and tasks with no plant', () => {
     const state = makeState({
       route: 'categories',

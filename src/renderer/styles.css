@@ -909,11 +909,18 @@ button.cloud__body:hover {
 
 /* ---------- Setup ---------- */
 
-.settings-button {
+/* Tutorial above Settings, in the Main page's bottom-right corner. */
+.corner-buttons {
   position: absolute;
   right: 2%;
   bottom: 5%;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.corner-buttons__button {
   background: var(--beige);
 }
 
@@ -1444,6 +1451,215 @@ button.cloud__body:hover {
   flex: 0 0 9%;
   border-top: 6px solid var(--dark-brown);
   background: var(--grass);
+}
+
+/* ---------- Tutorial ---------- */
+
+/* Above everything, including toasts; blocks the page while it runs. */
+.tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+
+.tutorial__backdrop,
+.tutorial__shade {
+  position: absolute;
+  background: rgba(76, 40, 2, 0.55);
+}
+
+.tutorial__backdrop {
+  inset: 0;
+}
+
+/* A light ring around the element being explained; the shades dim the rest. */
+.tutorial__spotlight {
+  position: absolute;
+  border: 4px solid var(--beige);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.tutorial__card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 20px 22px 16px;
+  border: var(--outline);
+  border-radius: 14px;
+  background: var(--beige);
+  color: var(--dark-brown);
+  box-shadow: 0 10px 30px rgba(76, 40, 2, 0.3);
+}
+
+.tutorial__card--center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* A pointer from the card to the spotlit element. */
+.tutorial__card--below::before,
+.tutorial__card--above::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--arrow-x) - 12px);
+  width: 0;
+  height: 0;
+  border: 12px solid transparent;
+}
+
+.tutorial__card--below::before {
+  top: -24px;
+  border-bottom-color: var(--dark-brown);
+}
+
+.tutorial__card--above::before {
+  bottom: -24px;
+  border-top-color: var(--dark-brown);
+}
+
+.tutorial__progress {
+  margin: 0;
+  color: var(--dark-grey);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tutorial__title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.tutorial__body {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.tutorial__dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tutorial__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--light-grey);
+}
+
+.tutorial__dot--current {
+  background: var(--dark-brown);
+}
+
+.tutorial__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.tutorial__skip {
+  align-self: center;
+  margin-right: auto;
+}
+
+.tutorial-art {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid rgba(76, 40, 2, 0.18);
+  border-radius: var(--radius);
+  background: var(--input-white);
+}
+
+.tutorial-art--row,
+.tutorial-art--pen {
+  flex-direction: row;
+  justify-content: center;
+  gap: 14px;
+}
+
+.plant-thumb--large {
+  width: 72px;
+  height: 72px;
+}
+
+.tutorial-art__animal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tutorial-art__animal img {
+  width: 64px;
+  aspect-ratio: 40 / 32;
+  object-fit: contain;
+}
+
+.tutorial-art__animal .animal__nametag {
+  max-width: 110px;
+  font-size: 11px;
+}
+
+.tutorial-art__stages,
+.tutorial-art__trophies {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tutorial-art__trophies {
+  justify-content: center;
+  gap: 20px;
+}
+
+.tutorial-art__stage,
+.tutorial-art__trophy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.tutorial-art__stage small,
+.tutorial-art__trophy small {
+  color: var(--dark-grey);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tutorial-art__trophy .trophy {
+  width: 32px;
+  height: 32px;
+}
+
+.tutorial-art--mapping {
+  align-items: center;
+  gap: 8px;
+}
+
+.tutorial-art__mapping-row {
+  display: grid;
+  grid-template-columns: 130px 24px 44px;
+  align-items: center;
+  justify-items: center;
+}
+
+.tutorial-art__mapping-row .chip {
+  justify-self: end;
+}
+
+.tutorial-art__arrow {
+  font-weight: 800;
 }
 
 /* ---------- Toast ---------- */

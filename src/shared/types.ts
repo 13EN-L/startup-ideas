@@ -115,4 +115,6 @@ export interface AppState {
   activeTasks: ActiveTask[];
   completedTasks: CompletedTask[];
   plants: Partial<Record<PlantId, PlantState>>;
+  /** True once the first-launch tutorial has been finished or skipped; kept through resets. */
+  tutorialSeen?: boolean;
 }

@@ -14,8 +14,8 @@ export interface CloudsProps {
 export function Clouds({ tasks, onSelect }: CloudsProps) {
   return (
     <ul className="clouds clouds--static" aria-label="Recent tasks">
-      {tasks.slice(0, RECENT_TASK_COUNT).map((task) => (
-        <li key={task.id} className="cloud">
+      {tasks.slice(0, RECENT_TASK_COUNT).map((task, index) => (
+        <li key={task.id} className="cloud" data-tutorial={index === 0 ? 'clouds' : undefined}>
           <button type="button" className="cloud__body" onClick={() => onSelect(task.id)}>
             <img className="cloud__image" src={CLOUD_IMAGE} alt="" />
             <span className="cloud__label">{task.name}</span>

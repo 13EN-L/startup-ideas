@@ -75,6 +75,8 @@ export function makeState(overrides: Partial<AppState> = {}): AppState {
     activeTasks: [],
     completedTasks: [],
     plants: {},
+    // Most tests aren't about the first-launch tutorial; these start past it.
+    tutorialSeen: true,
     ...overrides,
   };
 }

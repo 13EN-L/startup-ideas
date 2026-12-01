@@ -83,6 +83,7 @@ const AppStateSchema = z.object({
     plantId,
     z.object({ plant: plantId, totalMinutes: seconds, viewedMinutes: seconds.optional() }),
   ),
+  tutorialSeen: z.boolean().optional(),
 });
 
 /** Saves from before categories were editable: ten fixed categories, plants keyed by category. */

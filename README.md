@@ -94,6 +94,7 @@ The sky shows the **FocusGarden** window with a **Tasks** button. Clouds around 
 - **Tasks** opens the Task page.
 - **Click a cloud** to jump to the Task page with that task's results open.
 - **Click the garden strip** to open the Garden page.
+- **Tutorial** replays the short tour that plays the first time you open FocusGarden: starting tasks, how on-task time is judged, how plants grow and earn prestige, and how categories map to plants.
 - **Settings** reopens the setup window (ActivityWatch and task analysis status), opens **Modify categories and plant mappings**, and has the reset options.
 
 ### Starting a task

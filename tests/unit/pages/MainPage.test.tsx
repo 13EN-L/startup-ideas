@@ -45,3 +45,24 @@ describe('MainPage', () => {
     expect(props.onOpenGarden).toHaveBeenCalled();
   });
 });
+
+describe('MainPage corner buttons', () => {
+  it('puts Tutorial above Settings', async () => {
+    const onOpenTutorial = vi.fn();
+    setup({ onOpenSettings: vi.fn(), onOpenTutorial });
+    const tutorial = screen.getByRole('button', { name: 'Tutorial' });
+    const settings = screen.getByRole('button', { name: 'Settings' });
+    expect(tutorial.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tutorial.parentElement).toBe(settings.parentElement);
+    await userEvent.click(tutorial);
+    expect(onOpenTutorial).toHaveBeenCalled();
+  });
+
+  it('marks the elements the tutorial spotlights', () => {
+    setup({ onOpenSettings: vi.fn(), onOpenTutorial: vi.fn() });
+    expect(screen.getByRole('button', { name: 'Tasks' })).toHaveAttribute('data-tutorial', 'tasks');
+    expect(screen.getByRole('button', { name: 'Open garden' })).toHaveAttribute('data-tutorial', 'garden');
+    expect(document.querySelector('[data-tutorial="clouds"]')).toHaveTextContent('Essay');
+    expect(document.querySelector('[data-tutorial="corner"]')).toContainElement(screen.getByRole('button', { name: 'Settings' }));
+  });
+});
