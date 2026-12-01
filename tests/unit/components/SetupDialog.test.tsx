@@ -61,7 +61,8 @@ describe('SetupDialog: task analysis (the FocusGarden service)', () => {
 
   it('says what is sent to Claude, and through what', () => {
     setup({ status: status('ready') });
-    expect(screen.getByText(/names of the apps, websites and searches.*sent through the\s+FocusGarden service to Claude/)).toBeInTheDocument();
+    expect(screen.getByText(/uses Claude and Google's Gemini to judge how productive your tasks were/)).toBeInTheDocument();
+    expect(screen.getByText(/Google may use what it receives to improve its products/)).toBeInTheDocument();
   });
 
   it('explains being offline and can check again', async () => {
