@@ -18,6 +18,7 @@ import { tasksForPlant } from '../../core/persistence';
 import type { Category, CompletedTask, PlantId, Trophy } from '../../shared/types';
 import { plantImage, trophyImage } from '../assets';
 import { DecorativeClouds } from '../components/Clouds';
+import { HELP, HelpButton } from '../components/Help';
 import { HomeButton } from '../components/HomeButton';
 import { PlantTasksPopup } from '../components/PlantTasksPopup';
 import { TaskResultPopup } from '../components/TaskResultPopup';
@@ -84,7 +85,7 @@ export function GardenPage({
   return (
     <div className="page page--garden">
       <section className="sky sky--garden">
-        <div className="garden-logo">
+        <div className="garden-logo" data-help={HELP.trophies}>
           <h1 className="logo">FocusGarden</h1>
           <div className="trophies">
             {earnedTrophies(prestige).map((trophy) => (
@@ -94,16 +95,22 @@ export function GardenPage({
           <p className="garden-logo__prestige">Total prestige: {prestige}</p>
         </div>
         <DecorativeClouds />
-        <HomeButton activeTasks={[]} onClick={onNavigateHome} />
+        <HomeButton activeTasks={[]} onClick={onNavigateHome} help={HELP.home} />
+        <HelpButton className="help-button--garden" />
       </section>
 
       <section className="grass" aria-label="Garden">
-        {rows.length === 0 && <p className="grass__empty">Complete a task to plant your first seed.</p>}
+        {rows.length === 0 && (
+          <p className="grass__empty" data-help={HELP.emptyGarden}>
+            Complete a task to plant your first seed.
+          </p>
+        )}
         {rows.map((row, index) => (
           <div key={index} className={`plot-row plot-row--of-${rows.length}`} data-testid={`plot-row-${index}`}>
-            {row.map((plant) => (
+            {row.map((plant, plotIndex) => (
               <Plot
                 key={plant}
+                help={index === 0 && plotIndex === 0 ? HELP.plot : undefined}
                 plant={plant}
                 categories={categoriesForPlant(categories, plant)}
                 totalMinutes={shownPlants[plant]!.totalMinutes}
@@ -139,7 +146,10 @@ function Plot({
   categories,
   totalMinutes,
   onOpen,
+  help,
 }: {
+  /** Help bubble text; only the first plot has one, to keep the page readable. */
+  help?: string;
   plant: PlantId;
   /** The categories growing this plant now; may be empty. */
   categories: Category[];
@@ -150,7 +160,7 @@ function Plot({
   const name = plantLabel(plant);
   const label = categories.length > 0 ? categories.map((c) => c.label).join(', ') : name;
   return (
-    <div className="plot" data-testid={`plot-${plant}`}>
+    <div className="plot" data-testid={`plot-${plant}`} data-help={help}>
       <img
         className="plot__plant"
         src={plantImage(plant, growth.stage)}

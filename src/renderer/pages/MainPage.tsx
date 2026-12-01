@@ -4,6 +4,7 @@ import { getPlantGrowth, visiblePlots, type Plants } from '../../core/growth';
 import type { CompletedTask } from '../../shared/types';
 import { plantImage } from '../assets';
 import { Clouds } from '../components/Clouds';
+import { HELP, HelpButton } from '../components/Help';
 
 export interface MainPageProps {
   recentTasks: CompletedTask[];
@@ -30,29 +31,38 @@ export function MainPage({
     <div className="page page--main">
       <section className="sky sky--main">
         <Clouds tasks={recentTasks} onSelect={onOpenTaskResult} />
-        {(onOpenSettings || onOpenTutorial) && (
-          <div className="corner-buttons" data-tutorial="corner">
-            {onOpenTutorial && (
-              <button type="button" className="btn btn--secondary corner-buttons__button" onClick={onOpenTutorial}>
-                Tutorial
-              </button>
-            )}
-            {onOpenSettings && (
-              <button type="button" className="btn btn--secondary corner-buttons__button" onClick={onOpenSettings}>
-                Settings
-              </button>
-            )}
-          </div>
-        )}
+        <div className="corner-buttons" data-tutorial="corner">
+          <HelpButton className="corner-buttons__button" />
+          {onOpenTutorial && (
+            <button
+              type="button"
+              className="btn btn--secondary corner-buttons__button"
+              onClick={onOpenTutorial}
+              data-help={HELP.tutorial}
+            >
+              Tutorial
+            </button>
+          )}
+          {onOpenSettings && (
+            <button
+              type="button"
+              className="btn btn--secondary corner-buttons__button"
+              onClick={onOpenSettings}
+              data-help={HELP.settings}
+            >
+              Settings
+            </button>
+          )}
+        </div>
         <div className="window">
           <h1 className="logo">FocusGarden</h1>
-          <button type="button" className="btn btn--large" onClick={onOpenTasks} data-tutorial="tasks">
+          <button type="button" className="btn btn--large" onClick={onOpenTasks} data-tutorial="tasks" data-help={HELP.tasks}>
             Tasks
           </button>
         </div>
       </section>
 
-      <button type="button" className="garden-strip" aria-label="Open garden" onClick={onOpenGarden} data-tutorial="garden">
+      <button type="button" className="garden-strip" aria-label="Open garden" onClick={onOpenGarden} data-tutorial="garden" data-help={HELP.gardenStrip}>
         {visiblePlots(plants).map((plant) => (
           <span key={plant} className="garden-strip__plot">
             <img src={plantImage(plant, getPlantGrowth(plants[plant]!.totalMinutes).stage)} alt="" />

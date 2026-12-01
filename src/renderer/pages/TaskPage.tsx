@@ -6,6 +6,7 @@ import type { TaskVerdict } from '../../shared/bridge';
 import type { ActiveTask, Category, CompletedTask } from '../../shared/types';
 import { AnimalPen } from '../components/AnimalPen';
 import { Clouds } from '../components/Clouds';
+import { HELP, HelpButton } from '../components/Help';
 import { HomeButton } from '../components/HomeButton';
 import { TaskForm } from '../components/TaskForm';
 import { TaskResultPopup } from '../components/TaskResultPopup';
@@ -50,7 +51,8 @@ export function TaskPage({
             onVerify={onVerifyTask}
           />
         </div>
-        <HomeButton activeTasks={activeTasks} onClick={onNavigateHome} />
+        <HomeButton activeTasks={activeTasks} onClick={onNavigateHome} help={HELP.homeFromTasks} />
+        <HelpButton className="help-button--corner" />
       </section>
 
       <AnimalPen activeTasks={activeTasks} now={now} onStopTask={onStopTask} />

@@ -9,6 +9,7 @@ import { exampleTask, plantLabel } from '../../core/categories';
 import type { StartTaskInput } from '../../core/tasks';
 import type { TaskVerdict } from '../../shared/bridge';
 import type { Category, CategoryId } from '../../shared/types';
+import { HELP } from './Help';
 import { useEscape } from './useEscape';
 
 export interface TaskFormProps {
@@ -77,6 +78,7 @@ export function TaskForm({ categories, disabled, onStart, onVerify }: TaskFormPr
       <select
         className="task-form__select"
         aria-label="category"
+        data-help={HELP.category}
         value={category ? category.id : ''}
         disabled={checking}
         onChange={(e) => setPicked(e.target.value)}
@@ -95,6 +97,7 @@ export function TaskForm({ categories, disabled, onStart, onVerify }: TaskFormPr
         className="task-form__input"
         placeholder={category ? exampleTask(category) : 'choose a category first'}
         aria-label="Task name"
+        data-help={HELP.taskName}
         maxLength={80}
         disabled={!category}
         readOnly={checking}
@@ -106,7 +109,7 @@ export function TaskForm({ categories, disabled, onStart, onVerify }: TaskFormPr
           {category.plant ? `Grows your ${plantLabel(category.plant)}` : "This category doesn't grow a plant"}
         </p>
       )}
-      <button type="submit" className="btn" disabled={!canSubmit} aria-busy={checking}>
+      <button type="submit" className="btn" disabled={!canSubmit} aria-busy={checking} data-help={HELP.startTask}>
         {checking ? 'Checking…' : 'start task'}
       </button>
 

@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { defaultCategories } from '../../../src/core/categories';
+import { HELP } from '../../../src/renderer/components/Help';
 import { TaskPage, type TaskPageProps } from '../../../src/renderer/pages/TaskPage';
 import { makeActiveTask, makeCompletedTask, T0 } from '../../fixtures';
 
@@ -72,5 +73,18 @@ describe('#20 TaskPage result popups', () => {
     setup({ initialResultTaskId: 'c1' });
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('TaskPage help', () => {
+  it('has a Help button and help text on the form, pen, Home sign and newest cloud', () => {
+    setup();
+    expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'category' })).toHaveAttribute('data-help', HELP.category);
+    expect(screen.getByRole('textbox', { name: 'Task name' })).toHaveAttribute('data-help', HELP.taskName);
+    expect(screen.getByRole('button', { name: 'start task' })).toHaveAttribute('data-help', HELP.startTask);
+    expect(screen.getByRole('region', { name: 'Animal pen' })).toHaveAttribute('data-help', HELP.pen);
+    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('data-help', HELP.homeFromTasks);
+    expect(document.querySelectorAll(`[data-help="${HELP.recentTasks}"]`)).toHaveLength(1);
   });
 });

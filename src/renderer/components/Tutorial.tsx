@@ -185,8 +185,8 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   },
   {
     id: 'corner',
-    title: 'Settings and this tour',
-    body: 'Settings checks your setup and has the category editor. Replay this tutorial any time with the Tutorial button.',
+    title: 'Help, Settings and this tour',
+    body: 'Help explains every button on the page you are on. Settings checks your setup and has the category editor. Replay this tutorial any time with the Tutorial button.',
     target: 'corner',
   },
 ];

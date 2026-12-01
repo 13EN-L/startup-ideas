@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import { GARDEN_CLOUD_COUNT, RECENT_TASK_COUNT } from '../../shared/constants';
 import type { CompletedTask } from '../../shared/types';
 import { CLOUD_IMAGE } from '../assets';
+import { HELP } from './Help';
 
 export interface CloudsProps {
   /** Already ordered newest first; only the first 5 render. */
@@ -15,7 +16,12 @@ export function Clouds({ tasks, onSelect }: CloudsProps) {
   return (
     <ul className="clouds clouds--static" aria-label="Recent tasks">
       {tasks.slice(0, RECENT_TASK_COUNT).map((task, index) => (
-        <li key={task.id} className="cloud" data-tutorial={index === 0 ? 'clouds' : undefined}>
+        <li
+          key={task.id}
+          className="cloud"
+          data-tutorial={index === 0 ? 'clouds' : undefined}
+          data-help={index === 0 ? HELP.recentTasks : undefined}
+        >
           <button type="button" className="cloud__body" onClick={() => onSelect(task.id)}>
             <img className="cloud__image" src={CLOUD_IMAGE} alt="" />
             <span className="cloud__label">{task.name}</span>

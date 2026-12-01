@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Plants } from '../../../src/core/growth';
 import { plantImage, trophyImage } from '../../../src/renderer/assets';
+import { HELP } from '../../../src/renderer/components/Help';
 import { GardenPage } from '../../../src/renderer/pages/GardenPage';
 import { defaultCategories } from '../../../src/core/categories';
 import { GROWTH_ANIMATION_DELAY_MS, GROWTH_ANIMATION_MS_PER_MINUTE, PLANTS } from '../../../src/shared/constants';
@@ -301,5 +302,21 @@ describe('GardenPage growth replay', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), media: query }));
     renderGarden(unviewedCarrot);
     expect(carrot().getByText('Prestige 1')).toBeInTheDocument();
+  });
+});
+
+describe('GardenPage help', () => {
+  it('has a Help button and help text on the trophies, Home sign and the first plot only', () => {
+    renderGarden({ pine: { plant: 'pine', totalMinutes: 3 }, corn: { plant: 'corn', totalMinutes: 1 } });
+    expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('data-help', HELP.home);
+    expect(document.querySelector('.garden-logo')).toHaveAttribute('data-help', HELP.trophies);
+    expect(screen.getByTestId('plot-pine')).toHaveAttribute('data-help', HELP.plot);
+    expect(screen.getByTestId('plot-corn')).not.toHaveAttribute('data-help');
+  });
+
+  it('explains the empty garden', () => {
+    renderGarden({});
+    expect(screen.getByText('Complete a task to plant your first seed.')).toHaveAttribute('data-help', HELP.emptyGarden);
   });
 });
