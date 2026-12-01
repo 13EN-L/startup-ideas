@@ -15,7 +15,6 @@
   --gate-swing: 0.8s;
   --exit-walk: 3.2s; /* --exit-walk + --gate-swing (closing) = 4 s */
 
-  --radius: 10px;
   --outline: 4px solid var(--dark-brown);
   --font: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
 }
@@ -73,7 +72,6 @@ button {
   gap: 20px;
   background: var(--beige);
   border: var(--outline);
-  border-radius: var(--radius);
   box-shadow: inset 0 0 0 6px var(--sky), inset 0 0 0 10px var(--dark-brown);
   z-index: 2;
 }
@@ -89,7 +87,6 @@ button {
 .btn {
   padding: 10px 22px;
   border: none;
-  border-radius: var(--radius);
   background: var(--dark-brown);
   color: var(--beige);
   font-weight: 700;
@@ -180,7 +177,6 @@ button {
   height: 74px;
   padding: 0 18px;
   border: none;
-  border-radius: 40px;
   background: #ffffff;
   color: var(--dark-brown);
   box-shadow: 0 4px 0 rgba(76, 40, 2, 0.12);
@@ -192,7 +188,6 @@ button {
   content: '';
   position: absolute;
   z-index: -1;
-  border-radius: 50%;
   background: #ffffff;
 }
 
@@ -273,7 +268,6 @@ button.cloud__body:hover {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-radius: 6px;
   background: var(--dark-brown);
 }
 
@@ -301,7 +295,6 @@ button.cloud__body:hover {
   width: 100%;
   padding: 12px 14px;
   border: 3px solid var(--dark-brown);
-  border-radius: var(--radius);
   background: var(--input-white);
   color: var(--dark-brown);
   font: inherit;
@@ -357,7 +350,6 @@ button.cloud__body:hover {
   min-width: 110px;
   padding: 12px 20px;
   border: none;
-  border-radius: 8px;
   font-weight: 800;
   font-size: 18px;
   cursor: pointer;
@@ -460,7 +452,6 @@ button.cloud__body:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
   border: 2px solid var(--dark-brown);
-  border-radius: 6px;
   background: var(--beige);
   color: var(--dark-brown);
   font-size: 13px;
@@ -513,7 +504,6 @@ button.cloud__body:hover {
   gap: 14px;
   padding: 24px;
   border: var(--outline);
-  border-radius: 14px;
   background: var(--beige);
   color: var(--dark-brown);
 }
@@ -571,7 +561,6 @@ button.cloud__body:hover {
   display: flex;
   height: 24px;
   border: 3px solid var(--dark-brown);
-  border-radius: 8px;
   overflow: hidden;
   background: var(--input-white);
 }
@@ -594,7 +583,6 @@ button.cloud__body:hover {
   width: 10px;
   height: 10px;
   margin-right: 5px;
-  border-radius: 2px;
 }
 
 .legend--on::before { background: var(--grass); }
@@ -644,7 +632,6 @@ button.cloud__body:hover {
 
 .activity__status {
   padding: 2px 8px;
-  border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -673,7 +660,6 @@ button.cloud__body:hover {
 .plant-stats__item {
   padding: 8px 6px;
   border: 2px solid var(--dark-brown);
-  border-radius: 8px;
   background: var(--input-white);
   text-align: center;
 }
@@ -695,7 +681,6 @@ button.cloud__body:hover {
   height: 12px;
   margin-top: -4px;
   border: 2px solid var(--dark-brown);
-  border-radius: 999px;
   background: var(--input-white);
   overflow: hidden;
 }
@@ -763,7 +748,6 @@ button.cloud__body:hover {
   grid-column: 2;
   align-self: center;
   padding: 2px 8px;
-  border-radius: 999px;
   background: var(--grass);
   font-size: 12px;
   font-weight: 700;
@@ -789,7 +773,6 @@ button.cloud__body:hover {
   top: 8%;
   padding: 10px 16px;
   border: 3px solid var(--dark-brown);
-  border-radius: var(--radius);
   background: var(--beige);
   z-index: 2;
 }
@@ -804,7 +787,6 @@ button.cloud__body:hover {
   width: 40px;
   height: 40px;
   object-fit: contain;
-  border-radius: 50%;
 }
 
 /* Tinted discs until trophy art replaces the placeholders. */
@@ -853,7 +835,6 @@ button.cloud__body:hover {
   align-items: center;
   justify-content: flex-end;
   padding: 8px 6px 10px;
-  border-radius: 8px;
   background: var(--dark-brown);
 }
 
@@ -870,7 +851,6 @@ button.cloud__body:hover {
   inset: 0;
   padding: 0;
   border: none;
-  border-radius: 8px;
   background: transparent;
   cursor: pointer;
 }
@@ -901,7 +881,6 @@ button.cloud__body:hover {
   top: 6px;
   right: 6px;
   padding: 1px 7px;
-  border-radius: 999px;
   background: var(--beige);
   color: var(--dark-brown);
   font-size: 11px;
@@ -957,7 +936,6 @@ button.cloud__body:hover {
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 50%;
   font-size: 14px;
   font-weight: 800;
 }
@@ -1041,7 +1019,6 @@ button.cloud__body:hover {
 
 .setup-message {
   padding: 8px 12px;
-  border-radius: 8px;
   font-weight: 600;
 }
 
@@ -1072,7 +1049,6 @@ button.cloud__body:hover {
   padding: 24px 28px 20px;
   background: var(--beige);
   border: var(--outline);
-  border-radius: var(--radius);
   box-shadow: inset 0 0 0 6px var(--sky), inset 0 0 0 10px var(--dark-brown);
 }
 
@@ -1124,7 +1100,6 @@ button.cloud__body:hover {
   gap: 10px;
   padding: 14px 16px 16px;
   border: 3px solid var(--dark-brown);
-  border-radius: var(--radius);
   background: var(--input-white);
 }
 
@@ -1142,7 +1117,6 @@ button.cloud__body:hover {
 
 .count-badge {
   padding: 3px 11px;
-  border-radius: 999px;
   background: var(--dark-brown);
   color: var(--beige);
   font-size: 13px;
@@ -1170,7 +1144,6 @@ button.cloud__body:hover {
 .category-row {
   padding: 6px 8px;
   border: 2px solid rgba(76, 40, 2, 0.18);
-  border-radius: var(--radius);
   background: var(--beige);
   transition: border-color 0.15s ease;
 }
@@ -1192,7 +1165,6 @@ button.cloud__body:hover {
   width: 44px;
   height: 44px;
   overflow: hidden;
-  border-radius: 8px;
   background: var(--dark-brown);
 }
 
@@ -1220,7 +1192,6 @@ button.cloud__body:hover {
   width: 100%;
   padding: 8px 10px;
   border: 2px solid var(--dark-brown);
-  border-radius: 8px;
   background: var(--input-white);
   color: var(--dark-brown);
   font: inherit;
@@ -1269,7 +1240,6 @@ button.cloud__body:hover {
   height: 34px;
   padding: 0;
   border: 2px solid var(--dark-brown);
-  border-radius: 50%;
   background: transparent;
   color: var(--dark-brown);
   font-size: 20px;
@@ -1308,7 +1278,6 @@ button.cloud__body:hover {
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
-  border-radius: 8px;
   background: var(--beige);
   border: 2px solid var(--light-grey);
   font-weight: 600;
@@ -1356,7 +1325,6 @@ button.cloud__body:hover {
   gap: 12px;
   padding: 8px 10px;
   border: 2px solid rgba(76, 40, 2, 0.18);
-  border-radius: var(--radius);
   background: var(--beige);
 }
 
@@ -1414,7 +1382,6 @@ button.cloud__body:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border-radius: 999px;
   background: var(--grass);
   color: var(--dark-brown);
   font-size: 12px;
@@ -1427,7 +1394,6 @@ button.cloud__body:hover {
   gap: 10px;
   margin: 0 4px;
   padding: 10px 12px;
-  border-radius: 8px;
   background: rgba(122, 184, 95, 0.22);
   font-size: 14px;
   line-height: 1.4;
@@ -1439,7 +1405,6 @@ button.cloud__body:hover {
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
   background: var(--dark-brown);
   color: var(--beige);
   font-size: 13px;
@@ -1482,7 +1447,6 @@ button.cloud__body:hover {
 .tutorial__ring {
   position: absolute;
   border: 3px solid var(--beige);
-  border-radius: 12px;
   box-shadow: 0 0 0 2px rgba(76, 40, 2, 0.35);
   pointer-events: none;
 }
@@ -1498,7 +1462,6 @@ button.cloud__body:hover {
   max-width: 230px;
   padding: 9px 12px;
   border: 3px solid var(--dark-brown);
-  border-radius: 12px;
   background: var(--beige);
   color: var(--dark-brown);
   font-size: 14px;
@@ -1571,7 +1534,6 @@ button.cloud__body:hover {
   width: min(440px, calc(100vw - 32px));
   padding: 20px 22px 16px;
   border: var(--outline);
-  border-radius: 14px;
   background: var(--beige);
   color: var(--dark-brown);
   box-shadow: 0 10px 30px rgba(76, 40, 2, 0.3);
@@ -1648,7 +1610,6 @@ button.cloud__body:hover {
 .tutorial__dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   background: var(--light-grey);
 }
 
@@ -1674,7 +1635,6 @@ button.cloud__body:hover {
   gap: 10px;
   padding: 12px;
   border: 2px solid rgba(76, 40, 2, 0.18);
-  border-radius: var(--radius);
   background: var(--input-white);
 }
 
@@ -1773,7 +1733,6 @@ button.cloud__body:hover {
   max-width: min(560px, 92vw);
   padding: 12px 16px;
   border: 3px solid var(--dark-brown);
-  border-radius: var(--radius);
   background: var(--beige);
   z-index: 20;
 }
@@ -1796,4 +1755,333 @@ button.cloud__body:hover {
   .pen__gate {
     transition: none;
   }
+}
+
+/* ---------- Pixel art ----------
+   Everything is drawn on the same chunky pixel grid as the animals and
+   plants: square corners with stepped notches, hard shadows, pixel-art
+   ground, fence, gate, clouds and sun (scripts/generate-scenery.mjs), and a
+   pixel font for headings, buttons and labels. Longer text keeps the plain
+   font so it stays easy to read. */
+
+:root {
+  --font-pixel: 'Pixelify Sans', var(--font);
+  /* 3x3 frames with clear corners: as a border-image they draw a border whose
+     corners step in by one pixel. */
+  --frame-brown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Cpath fill='%234c2802' d='M1 0h1v3H1zM0 1h3v1H0z'/%3E%3C/svg%3E");
+  --frame-beige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Cpath fill='%23f7f3ec' d='M1 0h1v3H1zM0 1h3v1H0z'/%3E%3C/svg%3E");
+  --frame-soil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Cpath fill='%233a1e01' d='M1 0h1v3H1zM0 1h3v1H0z'/%3E%3C/svg%3E");
+  --pixel-shadow: drop-shadow(4px 4px 0 rgba(76, 40, 2, 0.3));
+}
+
+/* All art is pixel art: scale it up without smoothing. */
+img,
+.grass,
+.garden-strip,
+.categories-grass,
+.pen,
+.pen__fence,
+.pen__gate,
+.plot,
+.garden-strip__plot,
+.plant-thumb {
+  image-rendering: pixelated;
+}
+
+/* Bordered panels: a pixel frame. (A border-image rather than clipping, so
+   speech-bubble tails and shadows outside the box still show.) */
+.window,
+.popup,
+.tutorial__card,
+.help-bubble,
+.categories-panel,
+.categories-card,
+.garden-logo,
+.toast,
+.plant-stats__item,
+.breakdown,
+.growth-bar,
+.animal__nametag {
+  border-image: var(--frame-brown) 1 stretch;
+  background-clip: padding-box;
+}
+
+.help__ring,
+.tutorial__ring {
+  border-image: var(--frame-beige) 1 stretch;
+  box-shadow: none;
+  filter: drop-shadow(2px 2px 0 rgba(76, 40, 2, 0.45));
+}
+
+/* Hard pixel shadows instead of soft ones. */
+.popup,
+.tutorial__card,
+.help-bubble,
+.toast {
+  box-shadow: none;
+  filter: var(--pixel-shadow);
+}
+
+/* Filled shapes and fields: corners cut in steps. The notch matches the
+   border width, so outlined shapes keep an unbroken edge. */
+.btn,
+.task-form__input,
+.task-form__select,
+.category-row,
+.category-row__input,
+.category-row__plant,
+.plant-card,
+.garden-strip__plot,
+.plant-thumb,
+.chip,
+.count-badge,
+.home-sign__board,
+.icon-button,
+.activity__status,
+.task-history__focus,
+.plot__prestige,
+.tutorial-art,
+.categories-notice,
+.categories-panel__note,
+.setup-message,
+.setup-step__mark,
+.trophy,
+.categories-panel__note-icon {
+  --notch: 4px;
+  clip-path: polygon(
+    0 var(--notch),
+    var(--notch) var(--notch),
+    var(--notch) 0,
+    calc(100% - var(--notch)) 0,
+    calc(100% - var(--notch)) var(--notch),
+    100% var(--notch),
+    100% calc(100% - var(--notch)),
+    calc(100% - var(--notch)) calc(100% - var(--notch)),
+    calc(100% - var(--notch)) 100%,
+    var(--notch) 100%,
+    var(--notch) calc(100% - var(--notch)),
+    0 calc(100% - var(--notch))
+  );
+}
+
+.btn--secondary {
+  border-width: 3px;
+  --notch: 3px;
+}
+
+.task-form__input,
+.task-form__select {
+  --notch: 3px;
+}
+
+.category-row,
+.category-row__input,
+.category-row__plant,
+.plant-card,
+.setup-message--info {
+  --notch: 2px;
+}
+
+.icon-button {
+  border-width: 3px;
+  --notch: 3px;
+}
+
+/* Former circles: a bigger step reads as a pixel circle. */
+.setup-step__mark {
+  --notch: 6px;
+}
+
+/* Outlined or tiny ones keep a small step, so the outline stays whole. */
+.setup-step__mark--optional {
+  --notch: 2px;
+}
+
+.categories-panel__note-icon {
+  --notch: 3px;
+}
+
+.trophy {
+  --notch: 10px;
+}
+
+.tutorial-art__trophy .trophy {
+  --notch: 8px;
+}
+
+/* Clipping hides focus rings drawn outside, so clipped controls show theirs inside. */
+.btn:focus-visible,
+.home-sign__board:focus-visible,
+.icon-button:focus-visible {
+  outline: 3px solid var(--beige);
+  outline-offset: -7px;
+}
+
+.btn--secondary:focus-visible,
+.icon-button:focus-visible {
+  outline-color: var(--light-brown);
+}
+
+.task-form__input:focus-visible,
+.task-form__select:focus-visible,
+.category-row__input:focus-visible,
+.category-row__plant:focus-visible {
+  outline: 3px solid var(--light-brown);
+  outline-offset: -6px;
+}
+
+/* Garden plots: soil in a darker pixel frame (not clipped: plants may grow past the top). */
+.plot {
+  border: 4px solid;
+  border-image: var(--frame-soil) 1 stretch;
+  background: var(--dark-brown) var(--art-soil, none) 0 0 / 32px 32px repeat;
+  background-clip: padding-box;
+}
+
+.plot__open:focus-visible {
+  outline-offset: -6px;
+}
+
+.garden-strip__plot,
+.plant-thumb {
+  background: var(--dark-brown) var(--art-soil, none) 0 0 / 32px 32px repeat;
+}
+
+.plant-thumb--empty {
+  background: transparent;
+}
+
+/* Speech-bubble tails as pixel staircases: three rows, 1, 3 and 5 pixels
+   wide, drawn by one 4px square and its shadows, turned to face the target. */
+.help-bubble::before,
+.tutorial__card--below::before,
+.tutorial__card--above::before,
+.tutorial__card--left::before,
+.tutorial__card--right::before {
+  width: 4px;
+  height: 4px;
+  border: 0;
+  background: var(--dark-brown);
+  box-shadow:
+    -4px 4px 0 var(--dark-brown),
+    0 4px 0 var(--dark-brown),
+    4px 4px 0 var(--dark-brown),
+    -8px 8px 0 var(--dark-brown),
+    -4px 8px 0 var(--dark-brown),
+    0 8px 0 var(--dark-brown),
+    4px 8px 0 var(--dark-brown),
+    8px 8px 0 var(--dark-brown);
+}
+
+.help-bubble--below::before,
+.tutorial__card--below::before {
+  top: -12px;
+  bottom: auto;
+  left: calc(var(--tail) - 2px);
+  transform: none;
+}
+
+.help-bubble--above::before,
+.tutorial__card--above::before {
+  top: auto;
+  bottom: -12px;
+  left: calc(var(--tail) - 2px);
+  transform: rotate(180deg);
+}
+
+.help-bubble--right::before,
+.tutorial__card--right::before {
+  left: -12px;
+  right: auto;
+  top: calc(var(--tail) - 2px);
+  transform: rotate(-90deg);
+}
+
+.help-bubble--left::before,
+.tutorial__card--left::before {
+  left: auto;
+  right: -12px;
+  top: calc(var(--tail) - 2px);
+  transform: rotate(90deg);
+}
+
+/* Ground. */
+.grass,
+.garden-strip,
+.categories-grass {
+  background: var(--grass) var(--art-grass, none) 0 0 / 128px 128px repeat;
+}
+
+.pen {
+  background: var(--dark-brown) var(--art-dirt, none) 0 0 / 64px 64px repeat;
+}
+
+.pen__fence {
+  top: 6px;
+  height: 40px;
+  background: var(--art-fence, none) 0 0 / 64px 40px repeat-x;
+}
+
+.pen__gate {
+  top: 6px;
+  width: 96px;
+  height: 40px;
+  background: var(--art-gate, none) 0 0 / 96px 40px no-repeat;
+}
+
+/* Clouds: the pixel cloud art (assets/clouds/cloud.png) with the label on it. */
+.cloud__body {
+  width: 176px;
+  height: 80px;
+  padding: 20px 24px 10px;
+  background: none;
+  box-shadow: none;
+}
+
+.cloud__body::before,
+.cloud__body::after {
+  content: none;
+}
+
+button.cloud__body:hover {
+  transform: translateY(-4px);
+}
+
+/* The Garden's sun, behind the drifting clouds. */
+.sun {
+  position: absolute;
+  top: 14%;
+  left: 38%;
+  width: 96px;
+  height: 96px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* The pixel font: headings, buttons and short labels. */
+.logo,
+.popup__title,
+.btn,
+.home-sign__board,
+.tutorial__title,
+.tutorial__progress,
+.categories-panel__title,
+.categories-card__heading h2,
+.setup-step__title,
+.cloud__label,
+.animal__nametag,
+.plot__label,
+.plot__prestige,
+.count-badge,
+.chip,
+.activity__status,
+.task-history__focus,
+.garden-logo__prestige,
+.popup__subtitle {
+  font-family: var(--font-pixel);
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: 1px;
 }

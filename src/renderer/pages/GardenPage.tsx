@@ -16,7 +16,7 @@ import {
 } from '../../core/growth';
 import { tasksForPlant } from '../../core/persistence';
 import type { Category, CompletedTask, PlantId, Trophy } from '../../shared/types';
-import { plantImage, trophyImage } from '../assets';
+import { plantImage, SUN_IMAGE, trophyImage } from '../assets';
 import { DecorativeClouds } from '../components/Clouds';
 import { HELP, HelpButton } from '../components/Help';
 import { HomeButton } from '../components/HomeButton';
@@ -95,6 +95,7 @@ export function GardenPage({
           </div>
           <p className="garden-logo__prestige">Total prestige: {prestige}</p>
         </div>
+        <img className="sun" src={SUN_IMAGE} alt="" aria-hidden="true" />
         <DecorativeClouds />
         <HomeButton activeTasks={[]} onClick={onNavigateHome} help={HELP.home} />
       </section>
