@@ -6,6 +6,9 @@ copyright: Copyright © 2026 FocusGarden
 
 directories:
   output: release
+  # The app icon is build/icon.png (1024x1024, the sprout logo); electron-builder
+  # finds it here and makes the Windows .ico and macOS .icns from it.
+  buildResources: build
 
 # Only the built app ships; React is already bundled into dist/ by Vite, and
 # electron-builder adds the production dependencies the main process needs.

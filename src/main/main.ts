@@ -160,12 +160,18 @@ function registerIpc() {
 }
 
 function createWindow() {
+  // The sprout logo. Installers take theirs from build/icon.png; the window uses
+  // this copy (public/ in development, copied into dist/ by Vite for builds).
+  const icon = process.env.VITE_DEV_SERVER_URL
+    ? path.join(app.getAppPath(), 'public', 'icon.png')
+    : path.join(__dirname, '../../dist/icon.png');
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
     minWidth: 900,
     minHeight: 600,
     title: 'FocusGarden',
+    icon,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

@@ -70,7 +70,11 @@ const C = {
   lightBrown: '#8c4c0c',
   woodLight: '#a8642a',
   straw: '#b07a3f',
-  soilSpeck: '#5e3507',
+  // Plot soil: a mid brown, so both the near-black early sprouts (pine, lilac,
+  // carrot, basil) and the pale ones (succulent, monkeygrass) stand out.
+  soil: '#7a5230',
+  soilFurrow: '#674322',
+  soilCrumb: '#8d6340',
   grass: '#7ab85f',
   grassDark: '#5e9a45',
   grassLight: '#95cc74',
@@ -157,10 +161,14 @@ write(
   ),
 );
 
-// Garden plot soil (8x8).
+// Garden plot soil (8x8): tilled rows with a few lighter crumbs.
 write(
   'scenery/soil.png',
-  fromMap(['........', '..k.....', '......k.', '........', '.k......', '....k...', '........', '.......k'], { k: C.soilSpeck }, C.darkBrown),
+  fromMap(
+    ['........', '.kk...kk', '........', '....l...', '........', 'k...kk..', '........', '.l......'],
+    { k: C.soilFurrow, l: C.soilCrumb },
+    C.soil,
+  ),
 );
 
 // ---------- Fence and gate (10 rows high, repeat across) ----------
