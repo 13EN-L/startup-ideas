@@ -3,6 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  checkClassifications,
   checkService,
   createServiceClient,
   DEFAULT_SERVICE_URL,
@@ -141,5 +142,24 @@ describe('reviewClassifications (Gemini, through the service)', () => {
     const fetch = vi.fn();
     await expect(reviewClassifications(task, [], { fetch })).resolves.toEqual([]);
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('checkClassifications (strict review, used by the benchmark)', () => {
+  const classified = [{ id: 'app:Code', name: 'Code', source: 'app' as const, seconds: 60, status: 'on-task' as const }];
+  const task = { name: 'Fix bug', categoryLabel: 'Programming' };
+
+  it("returns Gemini's labels", async () => {
+    const fetch = vi.fn(async () => Response.json({ classifications: [{ id: 'app:Code', status: 'off-task' }] }));
+    await expect(checkClassifications(task, classified, { baseURL: 'https://w', fetch })).resolves.toEqual([
+      { ...classified[0], status: 'off-task' },
+    ]);
+  });
+
+  it('throws instead of falling back, with the status when the service is busy', async () => {
+    const busy = vi.fn(async () => Response.json({}, { status: 429 }));
+    await expect(checkClassifications(task, classified, { baseURL: 'https://w', fetch: busy })).rejects.toMatchObject({ status: 429 });
+    const partial = vi.fn(async () => Response.json({ classifications: [] }));
+    await expect(checkClassifications(task, classified, { baseURL: 'https://w', fetch: partial })).rejects.toThrow(/every activity/);
   });
 });

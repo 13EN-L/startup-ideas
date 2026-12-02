@@ -20,5 +20,5 @@ FocusGarden is a productivity tracking desktop/web application that gamifies foc
 - **Install Dependencies**: `npm install` (or equivalent)
 - **Run Development Server**: `npm run dev`
 - **Build**: `npm run build`
-- **Run Tests**: `npm test` (unit + integration + property), `npm run test:e2e` (builds, then drives Electron), `npm run test:mutation` (Stryker; needs a green suite), `npm run test:benchmark -- --api-key <key>` (real Haiku calls vs. classification benchmarks)
+- **Run Tests**: `npm test` (unit + integration + property), `npm run test:e2e` (builds, then drives Electron), `npm run test:mutation` (Stryker; needs a green suite), `npm run test:benchmark` (real Haiku + Gemini calls through the FocusGarden service vs. 25 hand-labelled scenarios; no API key needed)
 - **Typecheck**: `npm run typecheck`

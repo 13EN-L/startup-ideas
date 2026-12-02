@@ -55,8 +55,19 @@ async function postJson(path: string, body: unknown, { baseURL = serviceUrl(), f
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!response.ok) throw new Error(`${path} returned ${response.status}`);
+  if (!response.ok) throw new ServiceRequestError(`${path} returned ${response.status}`, response.status);
   return (await response.json()) as unknown;
+}
+
+/** The service answered with an error status (e.g. 429 when busy). */
+export class ServiceRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'ServiceRequestError';
+  }
 }
 
 /**
@@ -80,6 +91,29 @@ export async function verifyTask(
 }
 
 /**
+ * Gemini's review of Claude's labels (through the service), with Gemini's
+ * labels applied. Throws if the review can't be had or doesn't cover every
+ * activity exactly once; the app uses reviewClassifications, which doesn't.
+ */
+export async function checkClassifications(
+  task: ClassificationTask,
+  classified: ClassifiedActivity[],
+  options: ServiceCallOptions = {},
+): Promise<ClassifiedActivity[]> {
+  if (classified.length === 0) return classified;
+  // Only what the review needs: not the task's id, animal or times.
+  const body = { task: { name: task.name, categoryLabel: task.categoryLabel }, activities: classified };
+  const review = (await postJson('/gemini/check-classification', body, { timeoutMs: 30_000, ...options })) as CheckClassificationResponse;
+  const labels = new Map<string, unknown>();
+  for (const entry of Array.isArray(review?.classifications) ? review.classifications : []) labels.set(entry?.id, entry?.status);
+  const complete =
+    labels.size === classified.length &&
+    classified.every((a) => labels.get(a.id) === 'on-task' || labels.get(a.id) === 'off-task');
+  if (!complete) throw new Error("Gemini's review doesn't label every activity exactly once.");
+  return classified.map((a) => ({ ...a, status: labels.get(a.id) as ClassifiedActivity['status'] }));
+}
+
+/**
  * Gemini's review of Claude's labels (through the service): Gemini's label is
  * final. If the review can't be had or doesn't cover every activity exactly,
  * Claude's labels stand.
@@ -89,18 +123,8 @@ export async function reviewClassifications(
   classified: ClassifiedActivity[],
   options: ServiceCallOptions = {},
 ): Promise<ClassifiedActivity[]> {
-  if (classified.length === 0) return classified;
   try {
-    // Only what the review needs: not the task's id, animal or times.
-    const body = { task: { name: task.name, categoryLabel: task.categoryLabel }, activities: classified };
-    const review = (await postJson('/gemini/check-classification', body, { timeoutMs: 30_000, ...options })) as CheckClassificationResponse;
-    const labels = new Map<string, unknown>();
-    for (const entry of Array.isArray(review?.classifications) ? review.classifications : []) labels.set(entry?.id, entry?.status);
-    const complete =
-      labels.size === classified.length &&
-      classified.every((a) => labels.get(a.id) === 'on-task' || labels.get(a.id) === 'off-task');
-    if (!complete) return classified;
-    return classified.map((a) => ({ ...a, status: labels.get(a.id) as ClassifiedActivity['status'] }));
+    return await checkClassifications(task, classified, options);
   } catch {
     return classified;
   }
