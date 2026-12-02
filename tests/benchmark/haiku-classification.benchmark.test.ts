@@ -8,9 +8,12 @@
 //
 //   npm run test:benchmark
 //
-// Each call is paid for on the FocusGarden service's keys, and the Worker
-// allows 20 Claude and 20 Gemini requests a minute per caller, so the
-// scenarios are spaced out (about two minutes for the whole run).
+// Every scenario runs 3 times (FOCUSGARDEN_BENCHMARK_RUNS changes it) and the
+// summary averages the runs, since the models don't answer identically every
+// time; a test passes only if all its runs are correct. Each call is paid for
+// on the FocusGarden service's keys, and the Worker allows 20 Claude and 20
+// Gemini requests a minute per caller, so runs are spaced out (about six
+// minutes for 3 runs).
 //
 // Nothing is really visited: each scenario is a made-up ActivityWatch history
 // (a browser window plus the aw-watcher-web extension's page events, or an app
@@ -18,7 +21,7 @@
 // real stopped task (collect -> Haiku -> Gemini review -> metrics), so the AI
 // sees exactly what it would in the app: "hostname — page title" for pages,
 // "Bing search: ..." for searches and the app's process name for apps.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ActivityWatchClient, type AWBucket, type AWEvent } from '../../src/main/activitywatch/client';
 import { activityFromUrl } from '../../src/main/activitywatch/web';
 import { createAnthropicClassifierModel } from '../../src/main/classifier/anthropicModel';
@@ -362,7 +365,14 @@ const minutesWhere = (s: Scenario, status: ActivityStatus) =>
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Keeps under the Worker's 20 requests a minute per caller (Claude and Gemini each). */
-const MIN_MS_PER_SCENARIO = 4_500;
+const MIN_MS_PER_RUN = 4_500;
+
+/**
+ * Every scenario runs this many times and the summary averages them, since
+ * the models don't answer identically every time. FOCUSGARDEN_BENCHMARK_RUNS
+ * changes it (e.g. 1 for a quick check).
+ */
+const RUNS = Math.max(1, Number(process.env.FOCUSGARDEN_BENCHMARK_RUNS) || 3);
 
 /**
  * The app's Gemini review, but strict: a benchmark must not quietly fall back
@@ -383,17 +393,58 @@ function strictReviewer(record: (haiku: ClassifiedActivity[]) => void): Classifi
   };
 }
 
-interface Outcome {
-  task: string;
-  total: number;
+interface RunResult {
   haikuCorrect: number;
   finalCorrect: number;
+  fullyCorrect: boolean;
+}
+
+interface Outcome {
+  test: number;
+  task: string;
+  /** Activities in the scenario. */
+  total: number;
+  runs: RunResult[];
 }
 const outcomes: Outcome[] = [];
+
+const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+const range = (values: number[]) => `${Math.min(...values)}–${Math.max(...values)}`;
+
+/** Averages over the runs: run i of every scenario counts as one pass through the benchmark. */
+function summary(): string {
+  const total = outcomes.reduce((n, o) => n + o.total, 0);
+  const perRun = (pick: (r: RunResult) => number) =>
+    Array.from({ length: RUNS }, (_, i) => outcomes.reduce((n, o) => n + (o.runs[i] ? pick(o.runs[i]) : 0), 0));
+  const haiku = perRun((r) => r.haikuCorrect);
+  const final = perRun((r) => r.finalCorrect);
+  const fully = perRun((r) => (r.fullyCorrect ? 1 : 0));
+  const pct = (n: number) => `${((100 * n) / total).toFixed(1)}%`;
+  const always = outcomes.filter((o) => o.runs.every((r) => r.fullyCorrect)).length;
+  const shaky = outcomes
+    .map((o) => ({ o, passes: o.runs.filter((r) => r.fullyCorrect).length }))
+    .filter(({ passes }) => passes < RUNS)
+    .sort((a, b) => a.passes - b.passes)
+    .map(({ o, passes }) => `    Test ${o.test} "${o.task}": fully correct in ${passes} of ${RUNS} runs`);
+  return [
+    '',
+    `Benchmark summary (${RUNS} run${RUNS === 1 ? '' : 's'} of ${outcomes.length} scenarios, ${total} activities each run)`,
+    `  Scenarios fully correct in every run: ${always} of ${outcomes.length}`,
+    `  Scenarios fully correct per run: average ${average(fully).toFixed(1)} of ${outcomes.length} (range ${range(fully)})`,
+    `  Activities correct, Haiku alone:      average ${average(haiku).toFixed(1)} of ${total} (${pct(average(haiku))}), range ${range(haiku)}`,
+    `  Activities correct, after Gemini:     average ${average(final).toFixed(1)} of ${total} (${pct(average(final))}), range ${range(final)}`,
+    ...(shaky.length ? ['  Not correct every run:', ...shaky] : []),
+    '',
+  ].join('\n');
+}
 
 describe('Classification benchmark (Haiku + Gemini review, through the FocusGarden service)', () => {
   let classifier: ClassifierModel;
   let lastStart = 0;
+  const paced = async () => {
+    await sleep(Math.max(0, lastStart + MIN_MS_PER_RUN - Date.now()));
+    lastStart = Date.now();
+  };
 
   beforeAll(async () => {
     const status = await checkService();
@@ -403,63 +454,66 @@ describe('Classification benchmark (Haiku + Gemini review, through the FocusGard
     classifier = createAnthropicClassifierModel(createServiceClient());
   });
 
-  beforeEach(async () => {
-    await sleep(Math.max(0, lastStart + MIN_MS_PER_SCENARIO - Date.now()));
-    lastStart = Date.now();
-  });
-
   afterAll(() => {
-    if (outcomes.length === 0) return;
-    const total = outcomes.reduce((n, o) => n + o.total, 0);
-    const haiku = outcomes.reduce((n, o) => n + o.haikuCorrect, 0);
-    const final = outcomes.reduce((n, o) => n + o.finalCorrect, 0);
-    const perfect = outcomes.filter((o) => o.finalCorrect === o.total).length;
-    const pct = (n: number) => `${((100 * n) / total).toFixed(1)}%`;
-    console.info(
-      [
-        '',
-        'Benchmark summary',
-        `  Scenarios fully correct: ${perfect} of ${outcomes.length}`,
-        `  Activities labelled correctly by Haiku alone:     ${haiku} of ${total} (${pct(haiku)})`,
-        `  Activities labelled correctly after Gemini review: ${final} of ${total} (${pct(final)})`,
-        '',
-      ].join('\n'),
-    );
+    if (outcomes.length > 0) console.info(summary());
   });
 
   describe.each(SCENARIOS.map((s, i) => [i + 1, s] as const))('Test %i', (n, scenario) => {
     const on = minutesWhere(scenario, ON);
     const off = minutesWhere(scenario, OFF);
 
-    it(`"${scenario.task}" → ${on} on-task min, ${off} off-task min`, async () => {
-      const { events, endedAt } = history(scenario.visits);
-      const activityWatch = new ActivityWatchClient({ fetch: fakeActivityWatchFetch(BUCKETS, events) });
-      const task = makeActiveTask({ name: scenario.task, categoryLabel: scenario.categoryLabel, startedAt: T0 });
-      let haikuRows: ClassifiedActivity[] = [];
-      const reviewer = strictReviewer((rows) => (haikuRows = rows));
-
-      const result = await processCompletedTask({ activityWatch, classifier, reviewer }, task, endedAt);
-
+    it(`"${scenario.task}" → ${on} on-task min, ${off} off-task min (correct in all ${RUNS} runs)`, async () => {
       const labels = (rows: { name: string; status: ActivityStatus }[]) => Object.fromEntries(rows.map((r) => [r.name, r.status]));
       const expected = labels(scenario.visits.map((v) => ({ name: activityName(v), status: v.expected })));
-      const haiku = labels(haikuRows);
-      const final = labels(result.activities);
-      const correct = (got: Record<string, ActivityStatus>) => Object.keys(expected).filter((k) => got[k] === expected[k]).length;
-      outcomes.push({ task: scenario.task, total: Object.keys(expected).length, haikuCorrect: correct(haiku), finalCorrect: correct(final) });
+      const expectedMetrics = { productiveSeconds: on * 60, unproductiveSeconds: off * 60, idleSeconds: 0 };
+      const names = Object.keys(expected);
+      const correct = (got: Record<string, ActivityStatus>) => names.filter((k) => got[k] === expected[k]).length;
+      const outcome: Outcome = { test: n, task: scenario.task, total: names.length, runs: [] };
+      outcomes.push(outcome);
+
+      const finals: Record<string, ActivityStatus>[] = [];
+      const metrics: unknown[] = [];
+      const haikus: Record<string, ActivityStatus>[] = [];
+      for (let run = 0; run < RUNS; run++) {
+        await paced();
+        const { events, endedAt } = history(scenario.visits);
+        const activityWatch = new ActivityWatchClient({ fetch: fakeActivityWatchFetch(BUCKETS, events) });
+        const task = makeActiveTask({ name: scenario.task, categoryLabel: scenario.categoryLabel, startedAt: T0 });
+        let haikuRows: ClassifiedActivity[] = [];
+        const result = await processCompletedTask(
+          { activityWatch, classifier, reviewer: strictReviewer((rows) => (haikuRows = rows)) },
+          task,
+          endedAt,
+        );
+        const haiku = labels(haikuRows);
+        const final = labels(result.activities);
+        haikus.push(haiku);
+        finals.push(final);
+        metrics.push(result.metrics);
+        outcome.runs.push({
+          haikuCorrect: correct(haiku),
+          finalCorrect: correct(final),
+          fullyCorrect: correct(final) === names.length && JSON.stringify(result.metrics) === JSON.stringify(expectedMetrics),
+        });
+      }
+
+      const mark = (s: ActivityStatus | undefined) => (s === 'on-task' ? 'on' : s === 'off-task' ? 'off' : '?');
       console.info(
-        `\nTest ${n} "${scenario.task}"\n` +
-          Object.keys(expected)
-            .map((k) => `  ${final[k] === expected[k] ? 'ok  ' : 'MISS'} ${k}: expected ${expected[k]}, Haiku ${haiku[k]}, final ${final[k]}`)
+        `\nTest ${n} "${scenario.task}" (${RUNS} runs)\n` +
+          names
+            .map((k) => {
+              const right = finals.filter((f) => f[k] === expected[k]).length;
+              return (
+                `  ${right === RUNS ? 'ok  ' : 'MISS'} ${right}/${RUNS} ${k}: expected ${mark(expected[k])}; ` +
+                `Haiku ${haikus.map((h) => mark(h[k])).join(',')}; final ${finals.map((f) => mark(f[k])).join(',')}`
+              );
+            })
             .join('\n'),
       );
 
-      // Per-activity labels first, so a failure shows which one was wrong.
-      expect(final).toEqual(expected);
-      expect(result.metrics).toEqual({
-        productiveSeconds: on * 60,
-        unproductiveSeconds: off * 60,
-        idleSeconds: 0,
-      });
+      // Every run's labels first, so a failure shows which run and activity was wrong.
+      expect(finals).toEqual(Array.from({ length: RUNS }, () => expected));
+      expect(metrics).toEqual(Array.from({ length: RUNS }, () => expectedMetrics));
     });
   });
 });

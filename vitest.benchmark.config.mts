@@ -8,7 +8,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['tests/benchmark/**/*.benchmark.test.ts'],
-    // A Haiku call and a Gemini review per test, plus retries when the service is busy.
-    testTimeout: 180_000,
+    // Per test: 3 runs of a Haiku call and a Gemini review, paced, plus retries when the service is busy.
+    testTimeout: 600_000,
   },
 });

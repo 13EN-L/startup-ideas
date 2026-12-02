@@ -280,7 +280,7 @@ If the window opens blank when launched from an editor's terminal, the editor ma
 | `npm test` | Unit, integration and property-based tests |
 | `npm run test:e2e` | Builds, then drives the real app with Playwright, using fake ActivityWatch and Claude services |
 | `npm run test:mutation` | Mutation testing with Stryker (requires the other tests to pass) |
-| `npm run test:benchmark` | Runs 25 hand-labelled task scenarios through the real classification (Claude Haiku, then Gemini's review) via the FocusGarden service, checks every on-/off-task label and the on-/off-task minutes, and prints Haiku's and the final accuracy. No API key needed; the calls are paid on the service's keys and paced for its rate limits (about two minutes). Not part of `npm test`; set `FOCUSGARDEN_SERVICE_URL` to use another Worker |
+| `npm run test:benchmark` | Runs 25 hand-labelled task scenarios through the real classification (Claude Haiku, then Gemini's review) via the FocusGarden service, checks every on-/off-task label and the on-/off-task minutes. Each scenario runs 3 times; the summary averages the runs (Haiku alone and after Gemini's review, with ranges) and lists scenarios that weren't correct every time. No API key needed; the calls are paid on the service's keys and paced for its rate limits (about six minutes; `FOCUSGARDEN_BENCHMARK_RUNS=1` for a quick single run). Not part of `npm test`; set `FOCUSGARDEN_SERVICE_URL` to use another Worker |
 | `npm run typecheck` | TypeScript checks for the app and tests |
 
 ### Publishing a release
