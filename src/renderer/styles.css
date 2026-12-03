@@ -15,7 +15,6 @@
   --gate-swing: 0.8s;
   --exit-walk: 3.2s; /* --exit-walk + --gate-swing (closing) = 4 s */
 
-  --radius: 10px;
   --outline: 4px solid var(--dark-brown);
   --font: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
 }
@@ -73,7 +72,6 @@ button {
   gap: 20px;
   background: var(--beige);
   border: var(--outline);
-  border-radius: var(--radius);
   box-shadow: inset 0 0 0 6px var(--sky), inset 0 0 0 10px var(--dark-brown);
   z-index: 2;
 }
@@ -89,7 +87,6 @@ button {
 .btn {
   padding: 10px 22px;
   border: none;
-  border-radius: var(--radius);
   background: var(--dark-brown);
   color: var(--beige);
   font-weight: 700;
@@ -166,7 +163,8 @@ button {
 
 /* Static skies: five spots around the central window. */
 .clouds--static .cloud:nth-child(1) { left: 5%; top: 10%; }
-.clouds--static .cloud:nth-child(2) { right: 5%; top: 8%; }
+/* Lower than the others, clear of the Help button in the top-right corner. */
+.clouds--static .cloud:nth-child(2) { right: 5%; top: 24%; }
 .clouds--static .cloud:nth-child(3) { left: 3%; top: 56%; }
 .clouds--static .cloud:nth-child(4) { right: 3%; top: 52%; }
 .clouds--static .cloud:nth-child(5) { left: 50%; top: 3%; transform: translateX(-50%); }
@@ -179,7 +177,6 @@ button {
   height: 74px;
   padding: 0 18px;
   border: none;
-  border-radius: 40px;
   background: #ffffff;
   color: var(--dark-brown);
   box-shadow: 0 4px 0 rgba(76, 40, 2, 0.12);
@@ -191,7 +188,6 @@ button {
   content: '';
   position: absolute;
   z-index: -1;
-  border-radius: 50%;
   background: #ffffff;
 }
 
@@ -272,7 +268,6 @@ button.cloud__body:hover {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-radius: 6px;
   background: var(--dark-brown);
 }
 
@@ -300,7 +295,6 @@ button.cloud__body:hover {
   width: 100%;
   padding: 12px 14px;
   border: 3px solid var(--dark-brown);
-  border-radius: var(--radius);
   background: var(--input-white);
   color: var(--dark-brown);
   font: inherit;
@@ -311,10 +305,34 @@ button.cloud__body:hover {
   color: var(--dark-grey);
 }
 
+/* Faint, like a search box's hint, so it reads as an example, not text. */
+.task-form__input:not(:disabled)::placeholder {
+  color: var(--light-grey);
+  font-style: italic;
+}
+
+/* Greyed out until a category is chosen. */
+.task-form__input:disabled,
+.task-form__select:disabled {
+  border-color: var(--light-grey);
+  background: #e6e6e6;
+  color: var(--dark-grey);
+  cursor: not-allowed;
+}
+
 .task-form .btn {
   align-self: center;
   padding: 12px 36px;
   font-size: 18px;
+}
+
+/* Which plant the picked category grows. */
+.task-form__hint {
+  margin: -6px 0 0;
+  color: var(--dark-grey);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* Home sign: a board on a post, standing on the pen's edge. */
@@ -332,7 +350,6 @@ button.cloud__body:hover {
   min-width: 110px;
   padding: 12px 20px;
   border: none;
-  border-radius: 8px;
   font-weight: 800;
   font-size: 18px;
   cursor: pointer;
@@ -435,7 +452,6 @@ button.cloud__body:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
   border: 2px solid var(--dark-brown);
-  border-radius: 6px;
   background: var(--beige);
   color: var(--dark-brown);
   font-size: 13px;
@@ -488,7 +504,6 @@ button.cloud__body:hover {
   gap: 14px;
   padding: 24px;
   border: var(--outline);
-  border-radius: 14px;
   background: var(--beige);
   color: var(--dark-brown);
 }
@@ -515,6 +530,21 @@ button.cloud__body:hover {
   text-align: center;
 }
 
+/* "Are you sure you want to complete this task?" after Gemini's check. */
+.popup--confirm-task {
+  width: min(420px, 90vw);
+  text-align: center;
+}
+
+.popup--confirm-task .popup__title {
+  font-size: 21px;
+}
+
+.popup__reason {
+  margin: 0;
+  line-height: 1.45;
+}
+
 .popup__elapsed {
   margin: 0;
   font-size: 40px;
@@ -531,7 +561,6 @@ button.cloud__body:hover {
   display: flex;
   height: 24px;
   border: 3px solid var(--dark-brown);
-  border-radius: 8px;
   overflow: hidden;
   background: var(--input-white);
 }
@@ -554,7 +583,6 @@ button.cloud__body:hover {
   width: 10px;
   height: 10px;
   margin-right: 5px;
-  border-radius: 2px;
 }
 
 .legend--on::before { background: var(--grass); }
@@ -604,7 +632,6 @@ button.cloud__body:hover {
 
 .activity__status {
   padding: 2px 8px;
-  border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -633,7 +660,6 @@ button.cloud__body:hover {
 .plant-stats__item {
   padding: 8px 6px;
   border: 2px solid var(--dark-brown);
-  border-radius: 8px;
   background: var(--input-white);
   text-align: center;
 }
@@ -655,7 +681,6 @@ button.cloud__body:hover {
   height: 12px;
   margin-top: -4px;
   border: 2px solid var(--dark-brown);
-  border-radius: 999px;
   background: var(--input-white);
   overflow: hidden;
 }
@@ -723,7 +748,6 @@ button.cloud__body:hover {
   grid-column: 2;
   align-self: center;
   padding: 2px 8px;
-  border-radius: 999px;
   background: var(--grass);
   font-size: 12px;
   font-weight: 700;
@@ -749,7 +773,6 @@ button.cloud__body:hover {
   top: 8%;
   padding: 10px 16px;
   border: 3px solid var(--dark-brown);
-  border-radius: var(--radius);
   background: var(--beige);
   z-index: 2;
 }
@@ -764,7 +787,6 @@ button.cloud__body:hover {
   width: 40px;
   height: 40px;
   object-fit: contain;
-  border-radius: 50%;
 }
 
 /* Tinted discs until trophy art replaces the placeholders. */
@@ -813,7 +835,6 @@ button.cloud__body:hover {
   align-items: center;
   justify-content: flex-end;
   padding: 8px 6px 10px;
-  border-radius: 8px;
   background: var(--dark-brown);
 }
 
@@ -830,7 +851,6 @@ button.cloud__body:hover {
   inset: 0;
   padding: 0;
   border: none;
-  border-radius: 8px;
   background: transparent;
   cursor: pointer;
 }
@@ -845,7 +865,11 @@ button.cloud__body:hover {
 }
 
 .plot__label {
+  max-width: 100%;
   margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--beige);
   font-size: 13px;
   font-weight: 700;
@@ -857,7 +881,6 @@ button.cloud__body:hover {
   top: 6px;
   right: 6px;
   padding: 1px 7px;
-  border-radius: 999px;
   background: var(--beige);
   color: var(--dark-brown);
   font-size: 11px;
@@ -866,11 +889,18 @@ button.cloud__body:hover {
 
 /* ---------- Setup ---------- */
 
-.settings-button {
+/* Tutorial above Settings, in the Main page's bottom-right corner. */
+.corner-buttons {
   position: absolute;
   right: 2%;
   bottom: 5%;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.corner-buttons__button {
   background: var(--beige);
 }
 
@@ -906,7 +936,6 @@ button.cloud__body:hover {
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 50%;
   font-size: 14px;
   font-weight: 800;
 }
@@ -914,6 +943,13 @@ button.cloud__body:hover {
 .setup-step__mark--ok { background: var(--grass); color: var(--dark-brown); }
 .setup-step__mark--todo { background: var(--dark-brown); color: var(--beige); }
 .setup-step__mark--optional { border: 2px solid var(--dark-brown); color: var(--dark-brown); }
+
+/* What a step sends where, in smaller print. */
+.setup-step p.setup-step__note {
+  color: var(--dark-grey);
+  font-size: 13px;
+  line-height: 1.4;
+}
 
 .setup-step__recheck {
   align-self: center;
@@ -983,12 +1019,706 @@ button.cloud__body:hover {
 
 .setup-message {
   padding: 8px 12px;
-  border-radius: 8px;
   font-weight: 600;
 }
 
 .setup-message--error { background: var(--light-brown); color: var(--beige); }
 .setup-message--info { background: var(--input-white); border: 2px solid var(--light-grey); }
+
+/* ---------- Categories & plants ---------- */
+
+/* One fixed-height cell, so the panel shrinks to fit and scrolls inside. */
+.sky--categories {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  min-height: 0;
+  padding: 24px 16px;
+}
+
+/* Same double-ruled frame as the central windows, sized for editing. */
+.categories-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(1080px, 100%);
+  max-height: 100%;
+  padding: 24px 28px 20px;
+  background: var(--beige);
+  border: var(--outline);
+  box-shadow: inset 0 0 0 6px var(--sky), inset 0 0 0 10px var(--dark-brown);
+}
+
+.categories-panel__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 4px 4px 0;
+}
+
+.categories-panel__back {
+  flex: none;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+
+.categories-panel__title {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+}
+
+.categories-panel__intro {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+.categories-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 0 4px;
+  overflow-y: auto;
+}
+
+/* Below this the name boxes get too narrow for 20 characters side by side. */
+@media (max-width: 1000px) {
+  .categories-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.categories-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border: 3px solid var(--dark-brown);
+  background: var(--input-white);
+}
+
+.categories-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.categories-card__heading h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.count-badge {
+  padding: 3px 11px;
+  background: var(--dark-brown);
+  color: var(--beige);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-row,
+.category-add__row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(110px, 150px) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.category-row {
+  padding: 6px 8px;
+  border: 2px solid rgba(76, 40, 2, 0.18);
+  background: var(--beige);
+  transition: border-color 0.15s ease;
+}
+
+.category-row:focus-within {
+  border-color: var(--dark-brown);
+}
+
+.category-row--invalid,
+.category-row--invalid:focus-within {
+  border-color: var(--light-brown);
+}
+
+/* A miniature garden plot holding the plant the category grows. */
+.plant-thumb {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  background: var(--dark-brown);
+}
+
+.plant-thumb img {
+  position: absolute;
+  inset: 4px 4px 2px;
+  width: calc(100% - 8px);
+  height: calc(100% - 6px);
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.plant-thumb--empty {
+  background: transparent;
+  border: 2px dashed var(--light-grey);
+}
+
+.category-row__name {
+  position: relative;
+  min-width: 0;
+}
+
+.category-row__input,
+.category-row__plant {
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--dark-brown);
+  background: var(--input-white);
+  color: var(--dark-brown);
+  font: inherit;
+  font-size: 15px;
+}
+
+.category-row__input {
+  padding-right: 52px;
+  font-weight: 700;
+}
+
+.category-row__input::placeholder {
+  color: var(--dark-grey);
+  font-weight: 400;
+}
+
+.category-row__input[aria-invalid='true'] {
+  border-color: var(--light-brown);
+}
+
+.category-row__input:focus-visible,
+.category-row__plant:focus-visible {
+  outline: 3px solid var(--light-brown);
+  outline-offset: 1px;
+}
+
+.category-row__plant {
+  cursor: pointer;
+}
+
+.char-count {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--dark-grey);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--dark-brown);
+  background: transparent;
+  color: var(--dark-brown);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--light-brown);
+  border-color: var(--light-brown);
+  color: var(--beige);
+}
+
+.icon-button:focus-visible {
+  outline: 3px solid var(--light-brown);
+  outline-offset: 2px;
+}
+
+.icon-button:disabled {
+  border-color: var(--light-grey);
+  color: var(--light-grey);
+  cursor: not-allowed;
+}
+
+.category-row__error {
+  grid-column: 2 / -1;
+  margin: -2px 0 2px;
+  color: var(--light-brown);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.categories-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--beige);
+  border: 2px solid var(--light-grey);
+  font-weight: 600;
+}
+
+.categories-notice .link-button {
+  align-self: auto;
+}
+
+.category-add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 12px 8px 4px;
+  border-top: 2px dashed rgba(76, 40, 2, 0.25);
+}
+
+.category-add__title {
+  font-weight: 800;
+}
+
+.category-add__submit {
+  padding: 9px 18px;
+}
+
+.category-add__full {
+  margin: 0;
+  color: var(--dark-grey);
+  font-weight: 600;
+}
+
+.plant-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plant-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 2px solid rgba(76, 40, 2, 0.18);
+  background: var(--beige);
+}
+
+.plant-card--unused {
+  background: transparent;
+  border-style: dashed;
+}
+
+.plant-card--unused .plant-thumb {
+  opacity: 0.55;
+}
+
+.plant-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.plant-card__top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.plant-card__name {
+  font-size: 15px;
+}
+
+.plant-card__growth {
+  color: var(--dark-grey);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.plant-card__unused {
+  color: var(--dark-grey);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  max-width: 100%;
+  padding: 2px 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--grass);
+  color: var(--dark-brown);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.categories-panel__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 4px;
+  padding: 10px 12px;
+  background: rgba(122, 184, 95, 0.22);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.categories-panel__note-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: var(--dark-brown);
+  color: var(--beige);
+  font-size: 13px;
+  font-weight: 800;
+  font-style: italic;
+}
+
+/* A strip of the garden below the sky, as on the Main page. */
+.categories-grass {
+  flex: 0 0 9%;
+  border-top: 6px solid var(--dark-brown);
+  background: var(--grass);
+}
+
+/* ---------- Help ---------- */
+
+/* The same spot and size on every page: the top-right corner of the window. */
+.help-button {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  width: 96px;
+  height: 44px;
+  padding: 0;
+  background: var(--beige);
+}
+
+/* A light dim over the page; any click closes it. */
+.help {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(76, 40, 2, 0.35);
+  cursor: pointer;
+}
+
+/* Help and the tutorial ring the things they explain the same way. */
+.help__ring,
+.tutorial__ring {
+  position: absolute;
+  border: 3px solid var(--beige);
+  box-shadow: 0 0 0 2px rgba(76, 40, 2, 0.35);
+  pointer-events: none;
+}
+
+.help__bubbles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-bubble {
+  position: absolute;
+  max-width: 230px;
+  padding: 9px 12px;
+  border: 3px solid var(--dark-brown);
+  background: var(--beige);
+  color: var(--dark-brown);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 6px 16px rgba(76, 40, 2, 0.25);
+}
+
+/* The tail points from the bubble to its element. */
+.help-bubble::before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+}
+
+.help-bubble--below::before {
+  top: -18px;
+  left: calc(var(--tail) - 9px);
+  border-bottom-color: var(--dark-brown);
+}
+
+.help-bubble--above::before {
+  bottom: -18px;
+  left: calc(var(--tail) - 9px);
+  border-top-color: var(--dark-brown);
+}
+
+.help-bubble--right::before {
+  left: -18px;
+  top: calc(var(--tail) - 9px);
+  border-right-color: var(--dark-brown);
+}
+
+.help-bubble--left::before {
+  right: -18px;
+  top: calc(var(--tail) - 9px);
+  border-left-color: var(--dark-brown);
+}
+
+.help__close {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ---------- Tutorial ---------- */
+
+/* Above everything, including toasts; blocks the page while it runs. */
+.tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+
+/* The same light dim as Help. */
+.tutorial__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(76, 40, 2, 0.35);
+}
+
+.tutorial__card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 20px 22px 16px;
+  border: var(--outline);
+  background: var(--beige);
+  color: var(--dark-brown);
+  box-shadow: 0 10px 30px rgba(76, 40, 2, 0.3);
+}
+
+.tutorial__card--center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* A pointer from the card to the first ringed element, like a Help bubble's tail. */
+.tutorial__card--below::before,
+.tutorial__card--above::before,
+.tutorial__card--left::before,
+.tutorial__card--right::before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 12px solid transparent;
+}
+
+.tutorial__card--below::before {
+  top: -24px;
+  left: calc(var(--tail) - 12px);
+  border-bottom-color: var(--dark-brown);
+}
+
+.tutorial__card--above::before {
+  bottom: -24px;
+  left: calc(var(--tail) - 12px);
+  border-top-color: var(--dark-brown);
+}
+
+.tutorial__card--right::before {
+  left: -24px;
+  top: calc(var(--tail) - 12px);
+  border-right-color: var(--dark-brown);
+}
+
+.tutorial__card--left::before {
+  right: -24px;
+  top: calc(var(--tail) - 12px);
+  border-left-color: var(--dark-brown);
+}
+
+.tutorial__progress {
+  margin: 0;
+  color: var(--dark-grey);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tutorial__title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.tutorial__body {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.tutorial__dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tutorial__dot {
+  width: 8px;
+  height: 8px;
+  background: var(--light-grey);
+}
+
+.tutorial__dot--current {
+  background: var(--dark-brown);
+}
+
+.tutorial__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.tutorial__skip {
+  align-self: center;
+  margin-right: auto;
+}
+
+.tutorial-art {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid rgba(76, 40, 2, 0.18);
+  background: var(--input-white);
+}
+
+.tutorial-art--row,
+.tutorial-art--pen {
+  flex-direction: row;
+  justify-content: center;
+  gap: 14px;
+}
+
+.plant-thumb--large {
+  width: 72px;
+  height: 72px;
+}
+
+.tutorial-art__animal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tutorial-art__animal img {
+  width: 64px;
+  aspect-ratio: 40 / 32;
+  object-fit: contain;
+}
+
+.tutorial-art__animal .animal__nametag {
+  max-width: 110px;
+  font-size: 11px;
+}
+
+.tutorial-art__stages,
+.tutorial-art__trophies {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tutorial-art__trophies {
+  justify-content: center;
+  gap: 20px;
+}
+
+.tutorial-art__stage,
+.tutorial-art__trophy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.tutorial-art__stage small,
+.tutorial-art__trophy small {
+  color: var(--dark-grey);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tutorial-art__trophy .trophy {
+  width: 32px;
+  height: 32px;
+}
+
+.tutorial-art--mapping {
+  align-items: center;
+  gap: 8px;
+}
+
+.tutorial-art__mapping-row {
+  display: grid;
+  grid-template-columns: 130px 24px 44px;
+  align-items: center;
+  justify-items: center;
+}
+
+.tutorial-art__mapping-row .chip {
+  justify-self: end;
+}
+
+.tutorial-art__arrow {
+  font-weight: 800;
+}
 
 /* ---------- Toast ---------- */
 
@@ -1003,7 +1733,6 @@ button.cloud__body:hover {
   max-width: min(560px, 92vw);
   padding: 12px 16px;
   border: 3px solid var(--dark-brown);
-  border-radius: var(--radius);
   background: var(--beige);
   z-index: 20;
 }
@@ -1026,4 +1755,341 @@ button.cloud__body:hover {
   .pen__gate {
     transition: none;
   }
+}
+
+/* ---------- Pixel art ----------
+   Everything is drawn on the same chunky pixel grid as the animals and
+   plants: square corners with stepped notches, hard shadows, pixel-art
+   ground, fence, gate, clouds and sun (scripts/generate-scenery.mjs), and a
+   pixel font for headings, buttons and labels. Longer text keeps the plain
+   font so it stays easy to read. */
+
+:root {
+  --font-pixel: 'Pixelify Sans', var(--font);
+  /* 3x3 frames with clear corners: as a border-image they draw a border whose
+     corners step in by one pixel. */
+  --frame-brown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Cpath fill='%234c2802' d='M1 0h1v3H1zM0 1h3v1H0z'/%3E%3C/svg%3E");
+  --frame-beige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Cpath fill='%23f7f3ec' d='M1 0h1v3H1zM0 1h3v1H0z'/%3E%3C/svg%3E");
+  --frame-soil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Cpath fill='%233a1e01' d='M1 0h1v3H1zM0 1h3v1H0z'/%3E%3C/svg%3E");
+  --pixel-shadow: drop-shadow(4px 4px 0 rgba(76, 40, 2, 0.3));
+}
+
+/* All art is pixel art: scale it up without smoothing. */
+img,
+.grass,
+.garden-strip,
+.categories-grass,
+.pen,
+.pen__fence,
+.pen__gate,
+.plot,
+.garden-strip__plot,
+.plant-thumb {
+  image-rendering: pixelated;
+}
+
+/* Bordered panels: a pixel frame. (A border-image rather than clipping, so
+   speech-bubble tails and shadows outside the box still show.) */
+.window,
+.popup,
+.tutorial__card,
+.help-bubble,
+.categories-panel,
+.categories-card,
+.garden-logo,
+.toast,
+.plant-stats__item,
+.breakdown,
+.growth-bar,
+.animal__nametag {
+  border-image: var(--frame-brown) 1 stretch;
+  background-clip: padding-box;
+}
+
+.help__ring,
+.tutorial__ring {
+  border-image: var(--frame-beige) 1 stretch;
+  box-shadow: none;
+  filter: drop-shadow(2px 2px 0 rgba(76, 40, 2, 0.45));
+}
+
+/* Hard pixel shadows instead of soft ones. */
+.popup,
+.tutorial__card,
+.help-bubble,
+.toast {
+  box-shadow: none;
+  filter: var(--pixel-shadow);
+}
+
+/* Filled shapes and fields: corners cut in steps. The notch matches the
+   border width, so outlined shapes keep an unbroken edge. */
+.btn,
+.task-form__input,
+.task-form__select,
+.category-row,
+.category-row__input,
+.category-row__plant,
+.plant-card,
+.garden-strip__plot,
+.plant-thumb,
+.chip,
+.count-badge,
+.home-sign__board,
+.icon-button,
+.activity__status,
+.task-history__focus,
+.plot__prestige,
+.tutorial-art,
+.categories-notice,
+.categories-panel__note,
+.setup-message,
+.setup-step__mark,
+.trophy,
+.categories-panel__note-icon {
+  --notch: 4px;
+  clip-path: polygon(
+    0 var(--notch),
+    var(--notch) var(--notch),
+    var(--notch) 0,
+    calc(100% - var(--notch)) 0,
+    calc(100% - var(--notch)) var(--notch),
+    100% var(--notch),
+    100% calc(100% - var(--notch)),
+    calc(100% - var(--notch)) calc(100% - var(--notch)),
+    calc(100% - var(--notch)) 100%,
+    var(--notch) 100%,
+    var(--notch) calc(100% - var(--notch)),
+    0 calc(100% - var(--notch))
+  );
+}
+
+.btn--secondary {
+  border-width: 3px;
+  --notch: 3px;
+}
+
+.task-form__input,
+.task-form__select {
+  --notch: 3px;
+}
+
+.category-row,
+.category-row__input,
+.category-row__plant,
+.plant-card,
+.setup-message--info {
+  --notch: 2px;
+}
+
+.icon-button {
+  border-width: 3px;
+  --notch: 3px;
+}
+
+/* Former circles: a bigger step reads as a pixel circle. */
+.setup-step__mark {
+  --notch: 6px;
+}
+
+/* Outlined or tiny ones keep a small step, so the outline stays whole. */
+.setup-step__mark--optional {
+  --notch: 2px;
+}
+
+.categories-panel__note-icon {
+  --notch: 3px;
+}
+
+.trophy {
+  --notch: 10px;
+}
+
+.tutorial-art__trophy .trophy {
+  --notch: 8px;
+}
+
+/* Clipping hides focus rings drawn outside, so clipped controls show theirs inside. */
+.btn:focus-visible,
+.home-sign__board:focus-visible,
+.icon-button:focus-visible {
+  outline: 3px solid var(--beige);
+  outline-offset: -7px;
+}
+
+.btn--secondary:focus-visible,
+.icon-button:focus-visible {
+  outline-color: var(--light-brown);
+}
+
+.task-form__input:focus-visible,
+.task-form__select:focus-visible,
+.category-row__input:focus-visible,
+.category-row__plant:focus-visible {
+  outline: 3px solid var(--light-brown);
+  outline-offset: -6px;
+}
+
+/* Garden plots: soil in a darker pixel frame (not clipped: plants may grow past the top). */
+.plot {
+  border: 4px solid;
+  border-image: var(--frame-soil) 1 stretch;
+  background: #7a5230 var(--art-soil, none) 0 0 / 32px 32px repeat;
+  background-clip: padding-box;
+}
+
+/* Plants on soil get a thin light pixel rim, so dark early sprouts stand out. */
+.plot__plant,
+.garden-strip__plot img,
+.plant-thumb img {
+  filter: drop-shadow(2px 0 0 rgba(247, 243, 236, 0.6)) drop-shadow(-2px 0 0 rgba(247, 243, 236, 0.6))
+    drop-shadow(0 2px 0 rgba(247, 243, 236, 0.6)) drop-shadow(0 -2px 0 rgba(247, 243, 236, 0.6));
+}
+
+.plot__open:focus-visible {
+  outline-offset: -6px;
+}
+
+.garden-strip__plot,
+.plant-thumb {
+  background: #7a5230 var(--art-soil, none) 0 0 / 32px 32px repeat;
+}
+
+.plant-thumb--empty {
+  background: transparent;
+}
+
+/* Speech-bubble tails as pixel staircases: three rows, 1, 3 and 5 pixels
+   wide, drawn by one 4px square and its shadows, turned to face the target. */
+.help-bubble::before,
+.tutorial__card--below::before,
+.tutorial__card--above::before,
+.tutorial__card--left::before,
+.tutorial__card--right::before {
+  width: 4px;
+  height: 4px;
+  border: 0;
+  background: var(--dark-brown);
+  box-shadow:
+    -4px 4px 0 var(--dark-brown),
+    0 4px 0 var(--dark-brown),
+    4px 4px 0 var(--dark-brown),
+    -8px 8px 0 var(--dark-brown),
+    -4px 8px 0 var(--dark-brown),
+    0 8px 0 var(--dark-brown),
+    4px 8px 0 var(--dark-brown),
+    8px 8px 0 var(--dark-brown);
+}
+
+.help-bubble--below::before,
+.tutorial__card--below::before {
+  top: -12px;
+  bottom: auto;
+  left: calc(var(--tail) - 2px);
+  transform: none;
+}
+
+.help-bubble--above::before,
+.tutorial__card--above::before {
+  top: auto;
+  bottom: -12px;
+  left: calc(var(--tail) - 2px);
+  transform: rotate(180deg);
+}
+
+.help-bubble--right::before,
+.tutorial__card--right::before {
+  left: -12px;
+  right: auto;
+  top: calc(var(--tail) - 2px);
+  transform: rotate(-90deg);
+}
+
+.help-bubble--left::before,
+.tutorial__card--left::before {
+  left: auto;
+  right: -12px;
+  top: calc(var(--tail) - 2px);
+  transform: rotate(90deg);
+}
+
+/* Ground. */
+.grass,
+.garden-strip,
+.categories-grass {
+  background: var(--grass) var(--art-grass, none) 0 0 / 128px 128px repeat;
+}
+
+.pen {
+  background: var(--dark-brown) var(--art-dirt, none) 0 0 / 64px 64px repeat;
+}
+
+.pen__fence {
+  top: 6px;
+  height: 40px;
+  background: var(--art-fence, none) 0 0 / 64px 40px repeat-x;
+}
+
+.pen__gate {
+  top: 6px;
+  width: 96px;
+  height: 40px;
+  background: var(--art-gate, none) 0 0 / 96px 40px no-repeat;
+}
+
+/* Clouds: the pixel cloud art (assets/clouds/cloud.png) with the label on it. */
+.cloud__body {
+  width: 176px;
+  height: 80px;
+  padding: 20px 24px 10px;
+  background: none;
+  box-shadow: none;
+}
+
+.cloud__body::before,
+.cloud__body::after {
+  content: none;
+}
+
+button.cloud__body:hover {
+  transform: translateY(-4px);
+}
+
+/* The Garden's sun, behind the drifting clouds. */
+.sun {
+  position: absolute;
+  top: 14%;
+  left: 38%;
+  width: 96px;
+  height: 96px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* The pixel font: headings, buttons and short labels. */
+.logo,
+.popup__title,
+.btn,
+.home-sign__board,
+.tutorial__title,
+.tutorial__progress,
+.categories-panel__title,
+.categories-card__heading h2,
+.setup-step__title,
+.cloud__label,
+.animal__nametag,
+.plot__label,
+.plot__prestige,
+.count-badge,
+.chip,
+.activity__status,
+.task-history__focus,
+.garden-logo__prestige,
+.popup__subtitle {
+  font-family: var(--font-pixel);
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: 1px;
 }

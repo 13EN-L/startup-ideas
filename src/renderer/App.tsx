@@ -5,8 +5,10 @@ import { markPlantsViewed } from '../core/growth';
 import { createInitialState, recentTasks, resolveLaunchRoute } from '../core/persistence';
 import { completeTask, startTask, stopTask, type StartTaskInput } from '../core/tasks';
 import type { FocusGardenBridge, SetupStatus } from '../shared/bridge';
-import type { AppState, Route } from '../shared/types';
-import { isSetupComplete, SetupDialog } from './components/SetupDialog';
+import type { AppState, Category, Route } from '../shared/types';
+import { isSetupComplete, SetupDialog, type ResetScope } from './components/SetupDialog';
+import { Tutorial } from './components/Tutorial';
+import { CategoriesPage } from './pages/CategoriesPage';
 import { GardenPage } from './pages/GardenPage';
 import { MainPage } from './pages/MainPage';
 import { TaskPage } from './pages/TaskPage';
@@ -37,6 +39,7 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
   const [error, setError] = useState<string | null>(null);
   const [setupStatus, setSetupStatus] = useState<SetupStatus | null>(null);
   const [setupOpen, setSetupOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const now = useNow(clock);
 
   const refreshSetup = useCallback(async () => {
@@ -143,9 +146,43 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
     setState(next);
   }, []);
 
+  // Only future tasks follow the new mappings; plants keep their growth.
+  const handleCategoriesChange = useCallback((categories: Category[]) => {
+    const current = stateRef.current;
+    if (!current) return;
+    const next = { ...current, categories };
+    stateRef.current = next;
+    setState(next);
+  }, []);
+
+  const openSettings = useCallback(() => {
+    setSetupOpen(true);
+    void refreshSetup();
+  }, [refreshSetup]);
+
+  // First launch: the tutorial plays on the Main page once setup has been
+  // checked, and never on top of the setup window.
+  useEffect(() => {
+    if (state && !state.tutorialSeen && state.route === 'main' && setupStatus !== null && !setupOpen) {
+      setTutorialOpen(true);
+    }
+  }, [state, setupStatus, setupOpen]);
+
+  const closeTutorial = useCallback(() => {
+    setTutorialOpen(false);
+    const current = stateRef.current;
+    if (!current || current.tutorialSeen) return;
+    const next = { ...current, tutorialSeen: true };
+    stateRef.current = next;
+    setState(next);
+  }, []);
+
   // Settings is only reachable from the Main page, where no task is active.
-  const handleReset = useCallback(async () => {
-    const next = createInitialState();
+  const handleReset = useCallback(async (scope: ResetScope) => {
+    const current = stateRef.current;
+    const next = createInitialState(scope === 'progress' && current ? current.categories : undefined);
+    // Resetting the garden doesn't make the user new to FocusGarden.
+    if (current?.tutorialSeen) next.tutorialSeen = true;
     resetCount.current++;
     skipNextSave.current = true;
     stateRef.current = next;
@@ -169,19 +206,20 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
           onOpenTasks={() => navigate('task')}
           onOpenTaskResult={(id) => navigate('task', id)}
           onOpenGarden={() => navigate('garden')}
-          onOpenSettings={() => {
-            setSetupOpen(true);
-            void refreshSetup();
-          }}
+          onOpenSettings={openSettings}
+          onOpenTutorial={() => setTutorialOpen(true)}
         />
       )}
+      {state.route === 'main' && tutorialOpen && !setupOpen && <Tutorial onClose={closeTutorial} />}
       {state.route === 'task' && (
         <TaskPage
           activeTasks={state.activeTasks}
+          categories={state.categories}
           recentTasks={recent}
           now={now}
           initialResultTaskId={resultTaskId}
           onStartTask={handleStart}
+          onVerifyTask={bridge.verifyTask}
           onStopTask={handleStop}
           onNavigateHome={() => navigate('main')}
         />
@@ -189,10 +227,23 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
       {state.route === 'garden' && (
         <GardenPage
           plants={state.plants}
+          categories={state.categories}
           completedTasks={state.completedTasks}
           loadPlantAbout={bridge.getPlantAbout}
           onNavigateHome={() => navigate('main')}
           onPlantsViewed={handlePlantsViewed}
+        />
+      )}
+      {state.route === 'categories' && (
+        <CategoriesPage
+          categories={state.categories}
+          plants={state.plants}
+          onChange={handleCategoriesChange}
+          onBack={() => {
+            navigate('main');
+            openSettings();
+          }}
+          createId={createId}
         />
       )}
 
@@ -202,19 +253,14 @@ export function App({ bridge, clock = Date.now, random = Math.random, createId =
           onRecheck={async () => {
             await refreshSetup();
           }}
-          onSaveApiKey={async (key) => {
-            const result = await bridge.saveApiKey(key);
-            if (result.ok) await refreshSetup();
-            return result;
-          }}
-          onClearApiKey={async () => {
-            await bridge.clearApiKey();
-            await refreshSetup();
-          }}
           onOpenLink={(link) => void bridge.openExternal(link)}
           onSetActivityWatchAutostart={async (enabled) => {
             await bridge.setActivityWatchAutostart(enabled);
             await refreshSetup();
+          }}
+          onOpenCategories={() => {
+            setSetupOpen(false);
+            navigate('categories');
           }}
           onResetData={handleReset}
           onClose={() => setSetupOpen(false)}

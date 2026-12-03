@@ -26,16 +26,18 @@
     "test:property": "vitest run --project property",
     "test:e2e": "npm run build && playwright test",
     "test:mutation": "stryker run",
-    "test:benchmark": "node scripts/test-haiku-benchmark.mjs",
+    "test:benchmark": "vitest run --config vitest.benchmark.config.mts",
     "assets:placeholders": "node scripts/generate-placeholders.mjs",
     "assets:plant": "node scripts/import-plant-gif.mjs",
-    "assets:animals": "node scripts/generate-animal-sprites.mjs"
+    "assets:animals": "node scripts/generate-animal-sprites.mjs",
+    "assets:scenery": "node scripts/generate-scenery.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@fontsource/pixelify-sans": "^5.3.0",
     "@playwright/test": "^1.64.1",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",

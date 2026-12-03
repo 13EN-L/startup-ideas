@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { elapsedSeconds, formatDuration } from '../../core/tasks';
 import type { ActiveTask } from '../../shared/types';
 import { animalImage } from '../assets';
+import { HELP } from './Help';
 import { useEscape } from './useEscape';
 
 export interface AnimalPenProps {
@@ -56,7 +57,7 @@ export function AnimalPen({ activeTasks, now, onStopTask }: AnimalPenProps) {
   const openTask = activeTasks.find((t) => t.id === openTaskId && !exiting.has(t.id));
 
   return (
-    <section className="pen" aria-label="Animal pen">
+    <section className="pen" aria-label="Animal pen" data-help={HELP.pen}>
       <div className="pen__fence" aria-hidden="true" />
       <div className="pen__gate" data-testid="pen-gate" data-open={exiting.size > 0 ? 'true' : 'false'} aria-hidden="true" />
 

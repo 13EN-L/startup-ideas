@@ -1,13 +1,20 @@
-import type { ActiveTask, AppState, CategoryId, CompletedTask } from './types';
+import type { ActiveTask, AppState, CompletedTask, PlantId } from './types';
 
-/** Where the Anthropic API key comes from; a key saved in the app wins. */
-export type ApiKeySource = 'saved' | 'environment' | 'missing';
+/**
+ * The FocusGarden service (the Cloudflare Worker holding the Claude key):
+ * reachable with its key, reachable but without a key, or not reachable.
+ */
+export type ClassifierStatus = 'ready' | 'not-configured' | 'unreachable';
+
+/** Gemini's view of a typed task; not approved means "ask the user to confirm". */
+export type TaskVerdict = { approved: true } | { approved: false; reason: string };
 
 export interface SetupStatus {
   activityWatchRunning: boolean;
   /** True when this build ships its own ActivityWatch and starts it automatically. */
   activityWatchBundled: boolean;
-  apiKey: ApiKeySource;
+  /** Whether tasks can be analyzed right now (needs an internet connection). */
+  classifier: ClassifierStatus;
   /**
    * How websites are seen: exact sites and searches from the aw-watcher-web
    * browser extension, or page titles from browser windows without it.
@@ -17,12 +24,9 @@ export interface SetupStatus {
   activityWatchAutostart: 'on' | 'off' | 'unavailable';
 }
 
-export type SaveApiKeyResult = { ok: true; warning?: string } | { ok: false; error: string };
-
 /** The only pages the app may open in the user's browser. */
 export const EXTERNAL_LINKS = {
   activityWatchDownload: 'https://activitywatch.net/downloads/',
-  anthropicApiKeys: 'https://console.anthropic.com/settings/keys',
   webWatcherChrome: 'https://chromewebstore.google.com/detail/activitywatch-web-watcher/nglaklhklhcoonedhgnpgddginnjdadi',
   webWatcherFirefox: 'https://addons.mozilla.org/en-US/firefox/addon/aw-watcher-web/',
 } as const;
@@ -35,13 +39,12 @@ export interface FocusGardenBridge {
   saveState(state: AppState): Promise<void>;
   /** Runs the ActivityWatch + Claude pipeline for a stopped task. */
   finishTask(task: ActiveTask, endedAt: number): Promise<CompletedTask>;
+  /** Asks the service whether a typed task can be done on a computer. Never rejects. */
+  verifyTask(input: { task: string; category: string }): Promise<TaskVerdict>;
   getSetupStatus(): Promise<SetupStatus>;
-  /** Checks the key with Anthropic, then stores it encrypted on this computer. */
-  saveApiKey(key: string): Promise<SaveApiKeyResult>;
-  clearApiKey(): Promise<void>;
   openExternal(link: ExternalLink): Promise<void>;
   /** The plant's description from assets/plants/<plant>/about.txt, or null if there is none. */
-  getPlantAbout(category: CategoryId): Promise<string | null>;
+  getPlantAbout(plant: PlantId): Promise<string | null>;
   /** Turns starting ActivityWatch at sign-in on or off. */
   setActivityWatchAutostart(enabled: boolean): Promise<void>;
 }
@@ -50,9 +53,8 @@ export const IPC = {
   loadState: 'state:load',
   saveState: 'state:save',
   finishTask: 'task:finish',
+  verifyTask: 'task:verify',
   getSetupStatus: 'setup:status',
-  saveApiKey: 'setup:save-api-key',
-  clearApiKey: 'setup:clear-api-key',
   openExternal: 'app:open-external',
   getPlantAbout: 'plants:about',
   setActivityWatchAutostart: 'setup:activitywatch-autostart',

@@ -1,10 +1,10 @@
 // Issue #17: bundle a task's activity log into a classification prompt.
-import { CATEGORIES } from '../../shared/constants';
-import type { ActivityItem, CategoryId } from '../../shared/types';
+import type { ActivityItem } from '../../shared/types';
 
 export interface ClassificationTask {
   name: string;
-  category: CategoryId;
+  /** The category's user-chosen name. */
+  categoryLabel: string;
 }
 
 export interface ClassificationPrompt {
@@ -13,8 +13,9 @@ export interface ClassificationPrompt {
   user: string;
 }
 
-// Kept identical for every request so it can serve as a cached prefix.
-const SYSTEM_PROMPT = `You review how someone spent a focus session on their computer.
+// Kept identical for every request so it can serve as a cached prefix. The
+// Cloudflare Worker (cloudflare-worker/) only relays requests with exactly this text.
+export const SYSTEM_PROMPT = `You review how someone spent a focus session on their computer.
 
 You get the task they set out to do and the apps, websites and searches they used while it was running. Time they were away from the computer has already been removed. Label each activity:
 - "on-task": it plausibly helped with the stated task, including reference material, tools and communication about the task.
@@ -30,7 +31,8 @@ export function buildClassificationPrompt(
   task: ClassificationTask,
   activities: ActivityItem[],
 ): ClassificationPrompt {
-  const category = CATEGORIES.find((c) => c.id === task.category)?.label ?? task.category;
+  // Users name categories themselves; keep the name on one line.
+  const category = task.categoryLabel.replace(/\s+/g, ' ').trim();
   const lines = activities.map(
     (a) =>
       `- id: ${a.id} | name: ${a.name} | type: ${a.source} | time: ${(a.seconds / 60).toFixed(1)} min`,

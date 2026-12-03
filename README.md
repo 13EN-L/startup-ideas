@@ -16,7 +16,7 @@ Everything is stored on your computer. See [Privacy](#privacy) for what is sent 
 
 ## Install
 
-All you need besides FocusGarden is **an Anthropic API key** from the [Claude Console](https://console.anthropic.com/settings/keys). Each completed task makes one small Claude request.
+There's nothing else to sign up for: no API key needed. FocusGarden reaches Claude through the FocusGarden service, so you just need to be online when you stop a task.
 
 ### Windows
 
@@ -57,13 +57,13 @@ On Linux, ActivityWatch is not included: install and start [ActivityWatch](https
 
 ### First launch
 
-The first time FocusGarden opens, a **Set up FocusGarden** window shows two steps:
+The first time FocusGarden opens, a **Set up FocusGarden** window shows these steps:
 
 1. **ActivityWatch.** On Windows and macOS this is already done: FocusGarden has started it, and the step shows a check mark after a few seconds. **Start ActivityWatch when I sign in** is ticked, so tracking carries on after a restart. On Linux, click **Download ActivityWatch**, install and start it, then click **Check again**.
-2. **Claude API key.** Click **Get an API key** if you don't have one, paste it into the box and click **Save key**. FocusGarden checks the key with Anthropic and stores it encrypted on your computer.
+2. **Task analysis.** Shows a check mark when FocusGarden can reach the FocusGarden service, which asks Claude which of your apps and sites were on-task. There's nothing to set up. If you're offline it says so; click **Check again** once you're connected.
 3. **Website tracking (optional).** FocusGarden already sees websites and Google searches from your browser's page titles. For exact websites and searches on every search engine, click **Chrome / Edge extension** or **Firefox add-on** to install the ActivityWatch browser extension (**aw-watcher-web**), browse for a moment, then click **Check for the extension**. Browsers only let you install extensions yourself, so this can't be done for you.
 
-Click **Close** when the first two steps show a check mark. You can click **Skip for now** to look around first, and reopen this window any time with **Settings** on the main page.
+Click **Close** when ActivityWatch shows a check mark. You can click **Skip for now** to look around first, and reopen this window any time with **Settings** on the main page.
 
 ### Does FocusGarden need to be open?
 
@@ -94,15 +94,17 @@ The sky shows the **FocusGarden** window with a **Tasks** button. Clouds around 
 - **Tasks** opens the Task page.
 - **Click a cloud** to jump to the Task page with that task's results open.
 - **Click the garden strip** to open the Garden page.
-- **Settings** reopens the setup window (ActivityWatch status and your API key) and has **Reset all data**.
+- **Help** (top right of the Main, Task and Garden pages) dims the page slightly and puts a short note beside each button and display saying what it does. Click anywhere or press Escape to close it.
+- **Tutorial** replays the short tour that plays the first time you open FocusGarden. Each step rings the buttons it talks about. It covers starting tasks, how on-task time is judged, how plants grow and earn prestige, and how categories map to plants.
+- **Settings** reopens the setup window (ActivityWatch and task analysis status), opens **Modify categories and plant mappings**, and has the reset options.
 
 ### Starting a task
 
 On the Task page:
 
-1. Type what you're working on in **enter task**.
-2. Pick one of the ten categories in the **category** dropdown.
-3. Click **start task**.
+1. Pick a category in the **category** dropdown. The task box stays greyed out until you do; then it shows a faint example task for that category.
+2. Type what you're working on.
+3. Click **start task**. FocusGarden briefly checks (with Gemini) that it's a real task you can do on a computer. If it doesn't look like one, it asks **Are you sure you want to complete this task?** with a one-line reason: click **Start task** to go ahead anyway, or **Cancel** to change it. If the check can't be made (for example you're offline), the task just starts.
 
 An animal (one of cow, horse, pig, sheep, dog, duck, chicken, donkey, goat or cat) appears in the pen with your task name on a nametag and wanders back and forth while you work.
 
@@ -201,24 +203,26 @@ Your garden (`focusgarden-state.json`) and settings (`settings.json`) live in on
 
 `focusgarden-state.json` holds your running tasks and **every** task you've completed (not just the five shown as clouds), plus your plants' growth.
 
-**Starting over.** Open **Settings** on the main page and click **Reset all data**, then **Yes, erase everything**. This erases all tasks, plants, prestige and trophies and can't be undone. Your saved API key is kept; use **Remove saved key** if you want that gone too. Deleting `focusgarden-state.json` while FocusGarden is closed does the same thing.
+**Starting over.** Open **Settings** on the main page and click **Reset only tasks and plants** (keeps your categories) or **Reset categories, tasks, and plants**, then **Yes, erase everything**. This erases all tasks, plants, prestige and trophies and can't be undone. Deleting `focusgarden-state.json` while FocusGarden is closed resets everything too.
 
-Your API key in `settings.json` is encrypted with your operating system's credential protection, so it only works for your user account on this computer.
+Earlier versions asked for your own Anthropic API key and saved it in `settings.json`. FocusGarden now deletes any saved key the first time it starts, since it's no longer used.
 
 ## Privacy
 
 - ActivityWatch data stays on your computer. FocusGarden reads it only for the time between starting and stopping a task.
-- For each completed task, FocusGarden sends Claude the **task name, its category, and the list of app names, websites and searches** with time spent on each. Web pages are sent as their domain and **page title** (for example `github.com — 13EN-L/startup-ideas`) when the browser extension is installed, or as the page title alone without it. Searches are sent with the **words you searched for** (for example `Google search: react hooks`).
+- For each completed task, FocusGarden sends Claude the **task name, its category, and the list of app names, websites and searches** with time spent on each. This goes through the FocusGarden service (a Cloudflare Worker that holds the Claude API key and passes requests on), which doesn't store it. Web pages are sent as their domain and **page title** (for example `github.com — 13EN-L/startup-ideas`) when the browser extension is installed, or as the page title alone without it. Searches are sent with the **words you searched for** (for example `Google search: react hooks`).
+- Claude's labels are then double-checked by **Google's Gemini**, which gets the same task name, category and activity list together with Claude's labels; Gemini's labels are the ones kept. Gemini also gets the **task name and category you type** when you start a task, to check it's a task you can do on a computer.
+- FocusGarden uses Gemini's free tier, so **Google may use what is sent to Gemini to improve its products, and people at Google may read it**. Avoid putting anything private in task names.
 - It does **not** send full URLs, page contents, window titles of apps other than your browser, or idle time. Idle time is worked out on your computer.
-- When you save an API key, FocusGarden makes one request to Anthropic to check that the key works.
+- The setup window checks that the FocusGarden service is reachable; that check sends nothing about you.
 
 ## Troubleshooting
 
-**"Could not analyze …" after stopping a task.** Usually ActivityWatch isn't running, or no API key is saved. Open **Settings** on the main page to see which, fix it, and run your next task as normal. The failed session's results aren't saved.
+**"Could not analyze …" after stopping a task.** Usually ActivityWatch isn't running or you were offline (the message says which). Open **Settings** on the main page to check both, fix it, and run your next task as normal. The failed session's results aren't saved.
 
 **Settings says ActivityWatch "couldn't be started" (Windows).** Click **Try again**. If it still fails, another program may be using port 5600, or security software may have blocked `aw-qt.exe` in FocusGarden's install folder.
 
-**"Anthropic rejected this key."** The key was mistyped, revoked or belongs to a disabled account. Create a new key in the [Claude Console](https://console.anthropic.com/settings/keys) and paste it again.
+**"The FocusGarden service is busy right now."** Too many tasks were analyzed in the last minute from your network. Wait a minute before stopping the next task.
 
 **A browser shows up as one page title instead of the sites you visited.** Without the extension, FocusGarden only sees the tab that was showing in the browser window. Install the ActivityWatch browser extension (**Settings → Chrome / Edge extension** or **Firefox add-on**) for exact websites.
 
@@ -256,7 +260,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` opens the app with hot reload for the interface. You can enter your API key in the setup window, or set the `ANTHROPIC_API_KEY` environment variable; a key saved in the app takes priority.
+`npm run dev` opens the app with hot reload for the interface. Tasks are analyzed through the FocusGarden service, a Cloudflare Worker in [cloudflare-worker/](cloudflare-worker/) that holds the API keys as secrets (see its README to deploy it or change a key). To try Worker changes locally, run `npm run dev` in `cloudflare-worker/` and start the app with `FOCUSGARDEN_SERVICE_URL=http://localhost:8787`.
 
 On Windows and macOS, run `npm run activitywatch:fetch` once so `npm run dev` can start the bundled ActivityWatch too. Without it, start ActivityWatch yourself. Starting ActivityWatch at sign-in is only set up by installed builds, so `npm run dev` and the tests never change your own startup items.
 
@@ -276,7 +280,7 @@ If the window opens blank when launched from an editor's terminal, the editor ma
 | `npm test` | Unit, integration and property-based tests |
 | `npm run test:e2e` | Builds, then drives the real app with Playwright, using fake ActivityWatch and Claude services |
 | `npm run test:mutation` | Mutation testing with Stryker (requires the other tests to pass) |
-| `npm run test:benchmark -- --api-key <key>` | Checks Haiku's on-/off-task labels against hand-picked benchmarks with real Claude API calls (costs a little; not part of `npm test`) |
+| `npm run test:benchmark` | Runs 25 hand-labelled task scenarios through the real classification (Claude Haiku, then Gemini's review) via the FocusGarden service, checks every on-/off-task label and the on-/off-task minutes. Each scenario runs 3 times; the summary averages the runs (Haiku alone and after Gemini's review, with ranges) and lists scenarios that weren't correct every time. No API key needed; the calls are paid on the service's keys and paced for its rate limits (about six minutes; `FOCUSGARDEN_BENCHMARK_RUNS=1` for a quick single run). Not part of `npm test`; set `FOCUSGARDEN_SERVICE_URL` to use another Worker |
 | `npm run typecheck` | TypeScript checks for the app and tests |
 
 ### Publishing a release
